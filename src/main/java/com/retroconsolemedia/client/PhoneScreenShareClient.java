@@ -93,7 +93,8 @@ public final class PhoneScreenShareClient {
         if (expanded && bounds == null) return;
         var handset = game.player.getItemInHand(hand);
         var id = PhoneItem.handsetId(handset);
-        if (!(handset.getItem() instanceof PhoneItem) || id == null) return;
+        if (!(handset.getItem() instanceof PhoneItem) || id == null
+                || !RetroConsoleMediaClient.sharesDisplay(game, handset)) return;
 
         boolean wide = PhoneItem.isLandscape(handset);
         int width = wide ? PhoneSharing.EDGE : PhoneSharing.SHORT_EDGE;
@@ -116,7 +117,8 @@ public final class PhoneScreenShareClient {
                     encoding = false;
                     if (connection != generation || image == null || game.player == null
                             || System.nanoTime() >= audienceUntil || !supported.test(PhoneSharing.Upload.TYPE)
-                            || !id.equals(PhoneItem.handsetId(game.player.getItemInHand(hand)))) return;
+                            || !id.equals(PhoneItem.handsetId(game.player.getItemInHand(hand)))
+                            || !RetroConsoleMediaClient.sharesDisplay(game, game.player.getItemInHand(hand))) return;
                     send.accept(new PhoneSharing.Upload(hand, id, image));
                 }));
     }

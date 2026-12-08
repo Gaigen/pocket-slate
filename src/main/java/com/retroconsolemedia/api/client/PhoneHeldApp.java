@@ -17,6 +17,9 @@ public interface PhoneHeldApp {
 
     Frame frame(Minecraft minecraft, ItemStack handset);
 
+    /** Return false for a display with content that must stay on the local client. */
+    default boolean sharesDisplay(Minecraft minecraft, ItemStack handset) { return true; }
+
     default void close(Minecraft minecraft) {}
 
     /** A live texture, or a status to show while the app has no frame to draw. */

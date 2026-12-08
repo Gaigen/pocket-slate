@@ -6,7 +6,7 @@ Hold the phone in either hand or use both hands when your offhand is empty. The 
 
 ## Install
 
-- On the **client**, use Java 21 and the phone JAR for your loader. Fabric also requires Fabric API. Install Inlay Web `0.1.0-probe.8` for the full phone UI. The library downloads Chromium on first use. A basic Minecraft UI is available without the library.
+- On the **client**, use Java 21 and the phone JAR for your loader. Fabric also requires Fabric API. Install Inlay Web `0.1.0-probe.9` for the full phone UI. The library downloads Chromium on first use. A basic Minecraft UI is available without the library.
 - On a **dedicated server**, install the phone JAR for server weather forecasts, signal receivers, and multiplayer screen sharing. The remote controls receivers in loaded chunks. Nearby players can see the held screen and hear piano notes.
 
 Find the phone in the Tools & Utilities creative tab. Right-click to open it. Sneak and right-click to rotate it. Press **G** to control the held phone while your offhand is empty.
@@ -66,6 +66,8 @@ Build the phone for your loader, then run one of these commands from the reposit
 ```
 
 Install the example JAR on the client alongside Pocket Slate and Inlay Web. Open **All Apps** and look for **World Clock**. To add the **World Seconds** widget, edit the home screen and select an empty slot.
+
+A held app that displays private content can override `PhoneHeldApp.sharesDisplay` and return `false`. Pocket Slate checks the display owner before capture and again before sending an encoded frame.
 
 ## Model source
 

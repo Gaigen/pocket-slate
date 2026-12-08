@@ -96,6 +96,11 @@ public final class RetroConsoleMediaClient {
         return InteractionResultHolder.success(stack);
     }
 
+    static boolean sharesDisplay(Minecraft minecraft, ItemStack handset) {
+        var owner = active == null ? null : active.registry.displayOwner(minecraft, handset);
+        return owner == null || owner.sharesDisplay(minecraft, handset);
+    }
+
     static PhoneHeldApp.Frame heldFrame(Minecraft minecraft, ItemStack handset) {
         return active == null ? null : active.registry.heldFrame(minecraft, handset);
     }
