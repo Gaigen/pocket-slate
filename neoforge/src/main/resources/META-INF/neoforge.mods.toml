@@ -26,6 +26,6 @@ side="BOTH"
 [[dependencies.retroconsole_media]]
 modId="retroconsole_web"
 type="optional"
-versionRange="[0.1.0-probe.7,)"
+versionRange="[0.1.0-probe.11,)"
 ordering="AFTER"
 side="CLIENT"

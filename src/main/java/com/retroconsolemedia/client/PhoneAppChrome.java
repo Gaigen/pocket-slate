@@ -100,17 +100,16 @@ final class PhoneAppChrome implements PhoneAppWindow {
     }
 
     private Layout layout(int width, int height) {
-        return layout(orientation, width, height, Minecraft.getInstance().getWindow().getGuiScale());
+        return layout(orientation, width, height);
     }
 
-    static Layout layout(PhoneOrientation orientation, int width, int height, double guiScale) {
+    static Layout layout(PhoneOrientation orientation, int width, int height) {
         boolean landscape = orientation == PhoneOrientation.LANDSCAPE;
         int handsetW = landscape ? PhoneBrowserSession.WEB_WIDTH : PhoneBrowserSession.PORTRAIT_WIDTH;
         int handsetH = landscape ? PhoneBrowserSession.LANDSCAPE_HEIGHT : PhoneBrowserSession.WEB_HEIGHT;
         double availableHeight = height * (landscape ? .72 : .90);
-        double fit = Math.min((width - 16.0) / handsetW, availableHeight / handsetH);
-        // Keep the output near or below the browser's physical resolution at any GUI scale.
-        double scale = Math.max(0, Math.min(fit, PhoneBrowserSession.DEVICE_SCALE / Math.max(1, guiScale)));
+        double fit = Math.min(width * .96 / handsetW, availableHeight / handsetH);
+        double scale = Math.max(0, fit);
         return new Layout(centered(width, height, PhoneBrowserSession.WEB_WIDTH, PhoneBrowserSession.WEB_HEIGHT, scale),
                 centered(width, height, handsetW, handsetH, scale), handsetW, handsetH);
     }

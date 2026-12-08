@@ -27,12 +27,18 @@ public final class PhoneAppCanvas {
     }
 
     public void render(Minecraft game, GuiGraphics outer, int width, int height, Consumer<GuiGraphics> draw) {
+        render(game, outer, width, height, width * SCALE, height * SCALE, draw);
+    }
+
+    /** Renders logical app coordinates at the physical resolution of the destination glass. */
+    public void render(Minecraft game, GuiGraphics outer, int width, int height, int pixelWidth, int pixelHeight,
+                       Consumer<GuiGraphics> draw) {
         outer.flush();
         var projection = new Matrix4f(RenderSystem.getProjectionMatrix());
         var sorting = RenderSystem.getVertexSorting();
         var modelView = RenderSystem.getModelViewStack();
         try {
-            resize(game, width * SCALE, height * SCALE);
+            resize(game, pixelWidth, pixelHeight);
             target.clear(Minecraft.ON_OSX);
             target.bindWrite(true);
             RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0, width, height, 0, 1000, 21000),

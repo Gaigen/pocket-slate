@@ -31,6 +31,13 @@ final class PhoneBrowserSession {
     static final int PORTRAIT_WIDTH = 292;
     static final int LANDSCAPE_HEIGHT = 320;
     static final int DEVICE_SCALE = 2;
+    private static final int MAX_EXPANDED_SCALE = 5;
+
+    static void fitLauncherRaster(BrowserSurface surface, int width, int height) {
+        double guiScale = Minecraft.getInstance().getWindow().getGuiScale();
+        double scale = Math.max((double) width / WEB_WIDTH, (double) height / WEB_HEIGHT) * guiScale;
+        surface.resizeScale(Math.clamp((int) Math.ceil(scale), DEVICE_SCALE, MAX_EXPANDED_SCALE));
+    }
 
     private final PhonePreferences preferences;
     private final PhoneJournal journal;
@@ -334,6 +341,7 @@ final class PhoneBrowserSession {
                 surface.sendLocalEvent("phone-holstered", JsonNull.INSTANCE);
                 return;
             }
+            surface.resizeScale(DEVICE_SCALE);
             var layout = new JsonObject();
             layout.addProperty("layoutId", id);
             layout.addProperty("landscape", orientation == PhoneOrientation.LANDSCAPE);
@@ -350,6 +358,7 @@ final class PhoneBrowserSession {
                 surface.sendLocalEvent("phone-app-frame", layout);
             }
             if (!appFrameReady) return false;
+            fitLauncherRaster(surface, canvas.width(), canvas.height());
             surface.draw(graphics, canvas.x(), canvas.y(), canvas.width(), canvas.height());
             return true;
         }

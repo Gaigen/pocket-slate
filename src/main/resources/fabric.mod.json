@@ -20,10 +20,10 @@
     "fabric-api": "*"
   },
   "suggests": {
-    "retroconsole_web": ">=0.1.0-probe.8"
+    "retroconsole_web": ">=0.1.0-probe.11"
   },
   "breaks": {
-    "retroconsole_web": "<0.1.0-probe.7"
+    "retroconsole_web": "<0.1.0-probe.11"
   },
   "mixins": [
     "retroconsole_media.mixins.json"

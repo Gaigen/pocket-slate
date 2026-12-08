@@ -57,7 +57,7 @@ final class PhoneBrowserScreen extends Screen implements PhoneOverlayScreen, Pho
 
     @Override
     protected void init() {
-        var geometry = PhoneAppChrome.layout(orientation, width, height, minecraft.getWindow().getGuiScale());
+        var geometry = PhoneAppChrome.layout(orientation, width, height);
         var canvas = geometry.canvas();
         canvasWidth = canvas.width();
         canvasHeight = canvas.height();
@@ -110,6 +110,7 @@ final class PhoneBrowserScreen extends Screen implements PhoneOverlayScreen, Pho
         if (hasHeldPointer()) return;
         renderBackground(graphics, mouseX, mouseY, delta);
         if (layoutReady) {
+            PhoneBrowserSession.fitLauncherRaster(surface, canvasWidth, canvasHeight);
             if (cameraShown()) camera.draw(graphics, canvasLeft, canvasTop, canvasWidth, canvasHeight);
             surface.draw(graphics, canvasLeft, canvasTop, canvasWidth, canvasHeight);
         }
@@ -129,7 +130,7 @@ final class PhoneBrowserScreen extends Screen implements PhoneOverlayScreen, Pho
     @Override
     public com.retroconsolemedia.api.client.PhoneAppWindow.Bounds sharedGlass() {
         if (hasHeldPointer() || !layoutReady) return null;
-        var layout = PhoneAppChrome.layout(orientation, width, height, minecraft.getWindow().getGuiScale());
+        var layout = PhoneAppChrome.layout(orientation, width, height);
         return layout.area(13, 23, layout.designWidth() - 13, layout.designHeight() - 14);
     }
 
