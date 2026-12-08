@@ -1,0 +1,40 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.gradle.userdev' version '7.1.9'
+}
+
+version = '0.1.0'
+base.archivesName = 'phone-addon-example'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+sourceSets.main {
+    java.srcDir '../src/main/java'
+    resources.srcDir '../src/main/resources'
+    resources.exclude 'fabric.mod.json'
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.neoforged.net/releases' }
+}
+
+def defaultPhoneJar = file('../../../neoforge/build/libs/retroconsole-media-0.1.0-chromium.21+1.21.1-neoforge.jar')
+def phoneJar = providers.gradleProperty('phoneJar').map { file(it) }.orElse(defaultPhoneJar).map {
+    if (!it.isFile()) {
+        throw new GradleException("Missing NeoForge phone JAR at ${it}. Build Pocket Slate with -p neoforge jar or pass -PphoneJar.")
+    }
+    it
+}
+
+dependencies {
+    implementation 'net.neoforged:neoforge:21.1.215'
+    compileOnly files(phoneJar)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('jar', Jar) {
+    archiveFileName = "phone-addon-example-${version}+1.21.1-neoforge.jar"
+}

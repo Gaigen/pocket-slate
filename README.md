@@ -1,39 +1,70 @@
 # Pocket Slate
 
-Модульный телефон для Minecraft 1.21.1. Поддерживает Fabric и NeoForge. Pocket Slate — рабочее название проекта. В текущих JAR мод отображается как RetroConsole Media и использует ID `retroconsole_media`.
+A modular phone for Minecraft 1.21.1 on Fabric and NeoForge. Pocket Slate is the working project name. The current JAR displays **RetroConsole Media** in the mod list and uses the ID `retroconsole_media`.
 
-Телефон работает в одной или двух руках, поддерживает вертикальный и горизонтальный режимы, темы, обои, домашний экран с виджетами, заметки, метки, таймер, камеру, галерею, рисовалку, пианино, погоду и пульт.
+Hold the phone in either hand or use both hands when your offhand is empty. The phone supports portrait and landscape layouts, themes, wallpapers, and a customizable home screen. Built-in apps include Notes, Waypoints, Timer, Camera, Gallery, Drawing, Activity, Piano, Weather, Remote, and Calculator.
 
-## Установка
+## Install
 
-На клиенте нужны Minecraft 1.21.1, Java 21 и JAR для нужного загрузчика. Fabric также требует Fabric API. Для полного интерфейса установи клиентский JAR Inlay Web версии `0.1.0-probe.7` для того же загрузчика. Chromium устанавливается при первом использовании телефона. Без Inlay Web доступен базовый интерфейс Minecraft.
+- On the **client**, use Java 21 and the phone JAR for your loader. Fabric also requires Fabric API. Install Inlay Web `0.1.0-probe.7` for the full phone UI. The library downloads Chromium on first use. A basic Minecraft UI is available without the library.
+- On a **dedicated server**, install the phone JAR for server weather forecasts, signal receivers, and multiplayer screen sharing. The remote controls receivers in loaded chunks. Nearby players can see the held screen and hear piano notes.
 
-На выделенном сервере устанавливается JAR телефона. Он нужен для серверного прогноза погоды, приёмника сигнала и синхронизации экранов между игроками. Пульт работает с приёмником в загруженном чанке. Игроки поблизости могут видеть содержимое стекла телефона и слышать ноты пианино.
+Find the phone in the Tools & Utilities creative tab. Right-click to open it. Sneak and right-click to rotate it. Press **G** to control the held phone while your offhand is empty.
 
-Телефон лежит в разделе «Инструменты» творческого инвентаря. ПКМ открывает интерфейс, Shift + ПКМ поворачивает корпус. G позволяет управлять телефоном в руке, когда вторая рука свободна.
+## Build
 
-## Сборка
-
-Нужна Java 21. По умолчанию Gradle ищет JAR библиотеки в соседнем репозитории `../inlay-web`. Собери его первым.
+Use Java 21. By default, the build resolves the matching library JAR from a sibling checkout named `inlay-web`. Run the following in the indicated repositories.
 
 ```powershell
-# В репозитории inlay-web
+# In inlay-web
 .\gradlew.bat remapJar
 .\gradlew.bat -p neoforge jar
 
-# В репозитории pocket-slate
+# In pocket-slate
 .\gradlew.bat remapJar
 .\gradlew.bat -p neoforge jar
 ```
 
-В Linux и macOS используй `./gradlew`. Готовый JAR Fabric находится в `build/libs/`, NeoForge — в `neoforge/build/libs/`. Если библиотека лежит в другом месте, передай `-PwebJar=<абсолютный путь к JAR нужного загрузчика>` выбранной команде сборки.
+On Linux and macOS, use `./gradlew`. Fabric JARs are written to `build/libs/` and NeoForge JARs to `neoforge/build/libs/`. To use another library build, pass `-PwebJar=<absolute path to the matching JAR>`.
 
-Для запуска клиента используй `runClient` в нужном Gradle-проекте. На NeoForge задача подставляет JAR библиотеки в тестовую папку `neoforge/runs/client/mods`. На Fabric Loom добавляет её в окружение разработки.
+Use `runClient` in the relevant Gradle project to start a development client. The NeoForge run stages Inlay Web in `neoforge/runs/client/mods/`. Fabric Loom puts it on the development runtime classpath.
 
-## Модули и ресурсы
+## Add-on example
 
-Контракты приложений, виджетов и темы находятся в [клиентском API](src/main/java/com/retroconsolemedia/api/client). Fabric-мод регистрирует `PhoneModule` через entrypoint `retroconsole_media:phone_apps`. NeoForge-мод подписывается на клиентское событие `RegisterPhoneModulesEvent`.
+The [World Clock example](examples/phone-addon/README.md) runs on **Fabric and NeoForge**. It registers a portrait app and a live home-screen widget. The widget shows the current world's elapsed game time and opens the app when clicked. The app reads the active theme and returns to the screen that launched it.
 
-[Пример Fabric-модуля](examples/phone-addon) регистрирует приложение и виджет. После сборки телефона его можно собрать той же обёрткой командой `gradlew.bat -p examples/phone-addon remapJar`. Для другой копии телефона передай `-PphoneJar=<абсолютный путь>`.
+- [Shared app and widget code](examples/phone-addon/src/main/java/example/phoneaddon/ExamplePhoneModule.java)
+- [Fabric entrypoint](examples/phone-addon/src/main/resources/fabric.mod.json)
+- [NeoForge entrypoint](examples/phone-addon/neoforge/src/main/java/example/phoneaddon/neoforge/ExamplePhoneAddon.java)
+- [Public client API](src/main/java/com/retroconsolemedia/api/client)
 
-[Модель Blockbench](design/phone.bbmodel) служит исходником корпуса. Команда `python tools/export_phone.py` обновляет геометрию и текстуры. Трансформации в руках находятся в `models/item/phone_portrait.json` и `models/item/phone_landscape.json`.
+The Fabric manifest declares the module entrypoint.
+
+```json
+{
+  "entrypoints": {
+    "retroconsole_media:phone_apps": ["example.phoneaddon.ExamplePhoneModule"]
+  }
+}
+```
+
+On NeoForge, register the same module on your client mod bus.
+
+```java
+modBus.addListener((RegisterPhoneModulesEvent event) ->
+        event.register("phone_addon_example", ExamplePhoneModule::new));
+```
+
+
+Build the phone for your loader, then run one of these commands from the repository root.
+
+```powershell
+.\gradlew.bat -p examples/phone-addon remapJar
+.\gradlew.bat -p examples/phone-addon/neoforge jar
+```
+
+Install the example JAR on the client alongside Pocket Slate and Inlay Web. Open **All Apps** and look for **World Clock**. To add the **World Seconds** widget, edit the home screen and select an empty slot.
+
+## Model source
+
+The editable handset is in [Blockbench format](design/phone.bbmodel). Run `python tools/export_phone.py` to regenerate the geometry and textures. The [portrait](src/main/resources/assets/retroconsole_media/models/item/phone_portrait.json) and [landscape](src/main/resources/assets/retroconsole_media/models/item/phone_landscape.json) item models define the in-hand transforms.
