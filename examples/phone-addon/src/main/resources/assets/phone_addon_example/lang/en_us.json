@@ -1,0 +1,5 @@
+{
+  "phone_addon_example.app.clock": "World Clock",
+  "phone_addon_example.widget.world_seconds": "World Seconds",
+  "phone_addon_example.widget.detail": "World time (s)"
+}

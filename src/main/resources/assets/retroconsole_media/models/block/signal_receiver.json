@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "retroconsole_media:block/signal_receiver",
+    "bottom": "minecraft:block/copper_block",
+    "top": "retroconsole_media:block/signal_receiver_top"
+  }
+}

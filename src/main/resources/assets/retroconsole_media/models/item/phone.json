@@ -1,0 +1,11 @@
+{
+  "parent": "retroconsole_media:item/phone_portrait",
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "retroconsole_media:item/phone_landscape"
+    }
+  ]
+}

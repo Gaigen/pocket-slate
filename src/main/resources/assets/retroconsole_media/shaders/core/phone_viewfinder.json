@@ -1,0 +1,7 @@
+{
+  "vertex": "retroconsole_media:phone_viewfinder",
+  "fragment": "retroconsole_media:phone_viewfinder",
+  "attributes": ["Position", "UV0"],
+  "samplers": [{"name": "Sampler0"}],
+  "uniforms": [{"name": "Filter", "type": "int", "count": 1, "values": [0]}]
+}

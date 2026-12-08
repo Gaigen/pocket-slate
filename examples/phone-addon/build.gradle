@@ -1,0 +1,22 @@
+plugins {
+    id 'fabric-loom' version '1.15.5'
+}
+
+version = '0.1.0'
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.fabricmc.net/' }
+}
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.1'
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.20.1'
+    modImplementation files(providers.gradleProperty('phoneJar').getOrElse(
+            '../../build/libs/retroconsole-media-0.1.0-chromium.21+1.21.1-fabric.jar'))
+}

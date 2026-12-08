@@ -1,0 +1,22 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.retroconsolemedia.mixin.client",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "PhoneHandRendererMixin",
+    "PhonePlayerModelMixin",
+    "PhoneHeldItemLayerMixin",
+    "PhoneItemRendererMixin",
+    "PhoneTextRendererMixin",
+    "PhoneCameraHudMixin",
+    "PhoneSelfieCameraMixin",
+    "PhoneSelfieGameRendererMixin",
+    "PhoneSelfieLevelRendererMixin",
+    "PhoneSelfieTargetMixin",
+    "PhoneWorldCaptureMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,31 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="retroconsole_media"
+version="${version}"
+displayName="RetroConsole Media"
+description="A modular phone for Minecraft."
+
+[[mixins]]
+config="retroconsole_media.mixins.json"
+
+[[dependencies.retroconsole_media]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.215,21.2)"
+side="BOTH"
+
+[[dependencies.retroconsole_media]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+side="BOTH"
+
+[[dependencies.retroconsole_media]]
+modId="retroconsole_web"
+type="optional"
+versionRange="[0.1.0-probe.7,)"
+ordering="AFTER"
+side="CLIENT"

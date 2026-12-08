@@ -1,0 +1,48 @@
+package com.retroconsolemedia.fabric;
+
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.retroconsolemedia.PhoneSharing;
+import com.retroconsolemedia.api.client.PhoneModule;
+import com.retroconsolemedia.client.PhoneScreenShareClient;
+import com.retroconsolemedia.client.PhoneRemoteClient;
+import com.retroconsolemedia.client.PhoneWeatherClient;
+import com.retroconsolemedia.client.RetroConsoleMediaClient;
+import com.retroconsolemedia.remote.PhoneRemote;
+import com.retroconsolemedia.weather.PhoneWeather;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.loader.api.FabricLoader;
+
+public final class RetroConsoleMediaFabricClient implements ClientModInitializer {
+    @Override
+    public void onInitializeClient() {
+        var loader = FabricLoader.getInstance();
+        var modules = loader.getEntrypointContainers(PhoneModule.ENTRYPOINT, PhoneModule.class).stream()
+                .map(module -> new RetroConsoleMediaClient.Module(module.getProvider().getMetadata().getId(), module::getEntrypoint))
+                .toList();
+        KeyBindingHelper.registerKeyBinding(RetroConsoleMediaClient.HELD_POINTER);
+        var client = new RetroConsoleMediaClient(loader.isModLoaded("retroconsole_web"), modules);
+        ClientTickEvents.END_CLIENT_TICK.register(client::tick);
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client::close);
+        UseItemCallback.EVENT.register(client::use);
+        CoreShaderRegistrationCallback.EVENT.register(context -> context.register(
+                RetroConsoleMediaClient.VIEWFINDER_SHADER, DefaultVertexFormat.POSITION_TEX, RetroConsoleMediaClient::setViewfinderShader));
+        PhoneRemoteClient.setNetwork(() -> ClientPlayNetworking.canSend(PhoneRemote.Command.TYPE), ClientPlayNetworking::send);
+        ClientPlayNetworking.registerGlobalReceiver(PhoneRemote.Snapshot.TYPE, (payload, context) -> PhoneRemoteClient.receive(payload));
+        ClientPlayNetworking.registerGlobalReceiver(PhoneWeather.Cycle.TYPE, (payload, context) -> PhoneWeatherClient.receive(payload));
+        PhoneScreenShareClient.setNetwork(ClientPlayNetworking::canSend, ClientPlayNetworking::send);
+        ClientPlayNetworking.registerGlobalReceiver(PhoneSharing.Audience.TYPE, (payload, context) -> PhoneScreenShareClient.audience());
+        ClientPlayNetworking.registerGlobalReceiver(PhoneSharing.Display.TYPE, (payload, context) -> PhoneScreenShareClient.receive(payload));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> {
+            PhoneScreenShareClient.disconnect();
+            PhoneRemoteClient.disconnect();
+            PhoneWeatherClient.disconnect();
+        });
+    }
+}

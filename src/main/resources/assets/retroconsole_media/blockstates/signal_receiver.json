@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "retroconsole_media:block/signal_receiver"
+    },
+    "powered=true": {
+      "model": "retroconsole_media:block/signal_receiver_on"
+    }
+  }
+}
