@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:">
-<title>RetroConsole Media</title>
+<title>Pocket Slate</title>
 <script>/**
  * @license lucide v0.468.0 - ISC
  *
@@ -19,9 +19,9 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
 //# sourceMappingURL=lucide.min.js.map
 </script>
 <script>
-  const phoneStateKey = "retroconsole-media:phone-preview";
+  const phoneStateKey = "pocket-slate:phone-preview";
   const savedPhoneState = () => {
-    try { return JSON.parse(localStorage.getItem(phoneStateKey) ?? "null"); }
+    try { return JSON.parse(localStorage.getItem(phoneStateKey) ?? localStorage.getItem("retroconsole-media:phone-preview") ?? "null"); }
     catch { return null; }
   };
   window.openai = {
@@ -2498,7 +2498,7 @@ html #phone-home-lab .phl-game-status:not(:empty) {
   const pendingWrites = new Map();
   const imagePromises = new Map();
   const rpc = (action, data = {}) => new Promise((resolve, reject) => {
-    window.retroConsoleQuery({
+    (window.inlayQuery ?? window.retroConsoleQuery).call(window, {
       request: JSON.stringify({ action, ...data }),
       onSuccess: response => {
         try { resolve(JSON.parse(response)); }
@@ -5016,7 +5016,7 @@ html #phone-home-lab .phl-game-status:not(:empty) {
   photoImage.addEventListener("pointercancel", () => { photoSwipe = null; });
   setInterval(pollNative, 400);
   const connect = () => {
-    if (!window.retroConsoleQuery) { setTimeout(connect, 100); return; }
+    if (!(window.inlayQuery ?? window.retroConsoleQuery)) { setTimeout(connect, 100); return; }
     loadNative().catch(reportFailure);
   };
   connect();

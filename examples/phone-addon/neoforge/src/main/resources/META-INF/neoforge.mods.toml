@@ -24,6 +24,6 @@ side="CLIENT"
 [[dependencies.phone_addon_example]]
 modId="retroconsole_media"
 type="required"
-versionRange="[0.1.0-chromium.21,)"
+versionRange="[0.1.0-chromium.22,)"
 ordering="AFTER"
 side="CLIENT"

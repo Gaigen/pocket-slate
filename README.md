@@ -1,15 +1,17 @@
 # Pocket Slate
 
-A modular phone for Minecraft 1.21.1 on Fabric and NeoForge. Pocket Slate is the working project name. The current JAR displays **RetroConsole Media** in the mod list and uses the ID `retroconsole_media`.
+A modular phone for Minecraft 1.21.1 on Fabric and NeoForge.
 
 Hold the phone in either hand or use both hands when your offhand is empty. The phone supports portrait and landscape layouts, themes, wallpapers, and a customizable home screen. Built-in apps include Notes, Waypoints, Timer, Camera, Gallery, Drawing, Activity, Piano, Weather, Remote, and Calculator.
 
 ## Install
 
-- On the **client**, use Java 21 and the phone JAR for your loader. Fabric also requires Fabric API. Install Inlay Web `0.1.0-probe.7` for the full phone UI. The library downloads Chromium on first use. A basic Minecraft UI is available without the library.
+- On the **client**, use Java 21 and the phone JAR for your loader. Fabric also requires Fabric API. Install Inlay Web `0.1.0-probe.8` for the full phone UI. The library downloads Chromium on first use. A basic Minecraft UI is available without the library.
 - On a **dedicated server**, install the phone JAR for server weather forecasts, signal receivers, and multiplayer screen sharing. The remote controls receivers in loaded chunks. Nearby players can see the held screen and hear piano notes.
 
 Find the phone in the Tools & Utilities creative tab. Right-click to open it. Sneak and right-click to rotate it. Press **G** to control the held phone while your offhand is empty.
+
+New installations store phone data in `config/pocket-slate/` and captures in `screenshots/pocket-slate/`. Existing installations keep using their saved data and gallery.
 
 ## Build
 
@@ -43,7 +45,7 @@ The Fabric manifest declares the module entrypoint.
 ```json
 {
   "entrypoints": {
-    "retroconsole_media:phone_apps": ["example.phoneaddon.ExamplePhoneModule"]
+    "pocket_slate:phone_apps": ["example.phoneaddon.ExamplePhoneModule"]
   }
 }
 ```

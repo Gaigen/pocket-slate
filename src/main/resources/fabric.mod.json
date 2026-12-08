@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "retroconsole_media",
   "version": "${version}",
-  "name": "RetroConsole Media",
+  "name": "Pocket Slate",
   "description": "A standalone phone with a launcher for Minecraft apps.",
   "environment": "*",
   "entrypoints": {
@@ -20,7 +20,7 @@
     "fabric-api": "*"
   },
   "suggests": {
-    "retroconsole_web": ">=0.1.0-probe.7"
+    "retroconsole_web": ">=0.1.0-probe.8"
   },
   "breaks": {
     "retroconsole_web": "<0.1.0-probe.7"

@@ -3,14 +3,14 @@
   "id": "phone_addon_example",
   "version": "0.1.0",
   "name": "Phone Add-on Example",
-  "description": "A sample application and live widget for the RetroConsole Media phone.",
+  "description": "A sample application and live widget for the Pocket Slate phone.",
   "environment": "client",
   "entrypoints": {
-    "retroconsole_media:phone_apps": ["example.phoneaddon.ExamplePhoneModule"]
+    "pocket_slate:phone_apps": ["example.phoneaddon.ExamplePhoneModule"]
   },
   "depends": {
     "minecraft": "~1.21.1",
     "java": ">=21",
-    "retroconsole_media": ">=0.1.0-chromium.11"
+    "retroconsole_media": ">=0.1.0-chromium.22"
   }
 }

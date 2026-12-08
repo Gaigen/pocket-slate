@@ -3,7 +3,8 @@ package com.retroconsolemedia.api.client;
 /** Fabric client entrypoint for supplying phone apps and widgets. */
 @FunctionalInterface
 public interface PhoneModule {
-    String ENTRYPOINT = "retroconsole_media:phone_apps";
+    String ENTRYPOINT = "pocket_slate:phone_apps";
+    String LEGACY_ENTRYPOINT = "retroconsole_media:phone_apps";
 
     void registerApps(PhoneAppRegistrar registrar);
 

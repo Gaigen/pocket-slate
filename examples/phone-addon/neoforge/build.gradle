@@ -18,7 +18,7 @@ repositories {
     maven { url = 'https://maven.neoforged.net/releases' }
 }
 
-def defaultPhoneJar = file('../../../neoforge/build/libs/retroconsole-media-0.1.0-chromium.21+1.21.1-neoforge.jar')
+def defaultPhoneJar = file('../../../neoforge/build/libs/pocket-slate-0.1.0-chromium.22+1.21.1-neoforge.jar')
 def phoneJar = providers.gradleProperty('phoneJar').map { file(it) }.orElse(defaultPhoneJar).map {
     if (!it.isFile()) {
         throw new GradleException("Missing NeoForge phone JAR at ${it}. Build Pocket Slate with -p neoforge jar or pass -PphoneJar.")

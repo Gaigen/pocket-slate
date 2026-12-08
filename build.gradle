@@ -3,7 +3,7 @@ plugins {
 }
 
 version = mod_version
-base.archivesName = 'retroconsole-media'
+base.archivesName = 'pocket-slate'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 sourceSets.main.java.srcDir 'src/fabric/java'
 
@@ -12,7 +12,7 @@ repositories {
     maven { url = 'https://maven.fabricmc.net/' }
 }
 
-def defaultWebJar = file("../inlay-web/build/libs/retroconsole-web-${web_version}+${minecraft_version}-fabric.jar")
+def defaultWebJar = file("../inlay-web/build/libs/inlay-web-${web_version}+${minecraft_version}-fabric.jar")
 def webJar = providers.gradleProperty('webJar').map { file(it) }.orElse(defaultWebJar).map {
     if (!it.isFile()) {
         throw new GradleException("Missing Fabric Inlay Web JAR at ${it}. Build inlay-web with remapJar or pass -PwebJar.")
@@ -43,5 +43,5 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 tasks.named('remapJar') {
-    archiveFileName = "retroconsole-media-${version}+${minecraft_version}-fabric.jar"
+    archiveFileName = "pocket-slate-${version}+${minecraft_version}-fabric.jar"
 }

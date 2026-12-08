@@ -17,7 +17,8 @@ final class PhoneDataFile<T> {
     private final Class<T> type;
 
     PhoneDataFile(String name, Class<T> type) {
-        this.path = Minecraft.getInstance().gameDirectory.toPath().resolve("config/retroconsole-media").resolve(name);
+        var gameDirectory = Minecraft.getInstance().gameDirectory.toPath();
+        this.path = PhoneStorage.location(gameDirectory, "config/pocket-slate", "config/retroconsole-media").resolve(name);
         this.type = type;
     }
 

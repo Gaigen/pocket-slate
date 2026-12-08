@@ -22,7 +22,7 @@ Place the example JAR in the client's `mods/` directory along with Pocket Slate 
 
 1. Give the app and widget stable, unique resource IDs under your mod ID. The widget links to the app by its resource ID.
 2. Add translations and an icon to your mod resources. Register the app through `registerApps` and the widget through `registerWidgets`.
-3. Connect the module to your loader. On Fabric, the [mod manifest](src/main/resources/fabric.mod.json) declares the `retroconsole_media:phone_apps` entrypoint. On NeoForge, the [client entrypoint](neoforge/src/main/java/example/phoneaddon/neoforge/ExamplePhoneAddon.java) listens for `RegisterPhoneModulesEvent` on its mod bus.
+3. Connect the module to your loader. On Fabric, the [mod manifest](src/main/resources/fabric.mod.json) declares the `pocket_slate:phone_apps` entrypoint. On NeoForge, the [client entrypoint](neoforge/src/main/java/example/phoneaddon/neoforge/ExamplePhoneAddon.java) listens for `RegisterPhoneModulesEvent` on its mod bus.
 4. Keep widget content callbacks fast. They run on the client thread. Read already available data and perform network or file operations outside the callback.
 
 [Browse the Pocket Slate API](../../src/main/java/com/retroconsolemedia/api/client).

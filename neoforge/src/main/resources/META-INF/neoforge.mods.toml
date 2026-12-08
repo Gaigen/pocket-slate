@@ -5,7 +5,7 @@ license="All Rights Reserved"
 [[mods]]
 modId="retroconsole_media"
 version="${version}"
-displayName="RetroConsole Media"
+displayName="Pocket Slate"
 description="A modular phone for Minecraft."
 
 [[mixins]]

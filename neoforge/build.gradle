@@ -29,7 +29,7 @@ tasks.named('processResources') {
     }
 }
 
-base.archivesName = 'retroconsole-media'
+base.archivesName = 'pocket-slate'
 sourceSets.main {
     java.srcDir '../src/main/java'
     resources.srcDir '../src/main/resources'
@@ -37,7 +37,7 @@ sourceSets.main {
 }
 
 def webVersion = sharedProperties.getProperty('web_version')
-def defaultWebJar = file("../../inlay-web/neoforge/build/libs/retroconsole-web-${webVersion}+${minecraftVersion}-neoforge.jar")
+def defaultWebJar = file("../../inlay-web/neoforge/build/libs/inlay-web-${webVersion}+${minecraftVersion}-neoforge.jar")
 def webJar = providers.gradleProperty('webJar').map { file(it) }.orElse(defaultWebJar).map {
     if (!it.isFile()) {
         throw new GradleException("Missing NeoForge Inlay Web JAR at ${it}. Build inlay-web with -p neoforge jar or pass -PwebJar.")
@@ -70,5 +70,5 @@ runs {
 }
 
 tasks.named('jar', Jar) {
-    archiveFileName = "retroconsole-media-${version}+${minecraftVersion}-neoforge.jar"
+    archiveFileName = "pocket-slate-${version}+${minecraftVersion}-neoforge.jar"
 }

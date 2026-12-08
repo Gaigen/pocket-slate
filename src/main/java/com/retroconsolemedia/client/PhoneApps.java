@@ -23,7 +23,7 @@ import java.util.Set;
 import java.util.function.Function;
 
 final class PhoneApps {
-    static final Logger LOGGER = LoggerFactory.getLogger(RetroConsoleMedia.MOD_ID);
+    static final Logger LOGGER = LoggerFactory.getLogger("pocket-slate");
     private static final Set<ResourceLocation> WIDGET_FAILURES = new HashSet<>();
 
     private PhoneApps() {}

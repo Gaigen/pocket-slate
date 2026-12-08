@@ -34,7 +34,8 @@ public final class RetroConsoleMediaClient {
     private final PhoneBrowserSession browser;
 
     public RetroConsoleMediaClient(boolean webAvailable, Iterable<Module> modules) {
-        photos = new PhonePhotos(Minecraft.getInstance().gameDirectory.toPath().resolve("screenshots/retroconsole-media"));
+        var gameDirectory = Minecraft.getInstance().gameDirectory.toPath();
+        photos = new PhonePhotos(PhoneStorage.location(gameDirectory, "screenshots/pocket-slate", "screenshots/retroconsole-media"));
         PhoneHeldDisplay.initialize(preferences, journal, timer, photos);
         registry = PhoneApps.load(preferences, journal, timer, photos, modules);
         widgets = PhoneTile.widgets(preferences, journal, timer, photos, registry);

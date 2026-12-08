@@ -19,11 +19,18 @@ import net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallbac
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.loader.api.FabricLoader;
 
+import java.util.HashSet;
+import java.util.List;
+import java.util.stream.Stream;
+
 public final class RetroConsoleMediaFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         var loader = FabricLoader.getInstance();
-        var modules = loader.getEntrypointContainers(PhoneModule.ENTRYPOINT, PhoneModule.class).stream()
+        var registered = new HashSet<List<String>>();
+        var modules = Stream.concat(loader.getEntrypointContainers(PhoneModule.ENTRYPOINT, PhoneModule.class).stream(),
+                        loader.getEntrypointContainers(PhoneModule.LEGACY_ENTRYPOINT, PhoneModule.class).stream())
+                .filter(module -> registered.add(List.of(module.getProvider().getMetadata().getId(), module.getDefinition())))
                 .map(module -> new RetroConsoleMediaClient.Module(module.getProvider().getMetadata().getId(), module::getEntrypoint))
                 .toList();
         KeyBindingHelper.registerKeyBinding(RetroConsoleMediaClient.HELD_POINTER);

@@ -220,7 +220,8 @@ final class PhoneBrowserSession {
     private void preload(Minecraft minecraft) {
         if (started) return;
         started = true;
-        var target = minecraft.gameDirectory.toPath().resolve("retroconsole-web/local/phone/index.html");
+        var target = PhoneStorage.location(minecraft.gameDirectory.toPath(), "pocket-slate/web/index.html",
+                "retroconsole-web/local/phone/index.html");
         CompletableFuture.runAsync(() -> preparePage(target)).whenComplete((finished, failure) ->
                 minecraft.execute(() -> {
                     if (stopped) return;
