@@ -54,6 +54,14 @@ public final class PhoneAppCanvas {
         }
     }
 
+    /** Draws the same glass texture inside the expanded handset. */
+    public void draw(GuiGraphics graphics, PhoneAppWindow.Bounds bounds) {
+        if (target == null) return;
+        graphics.flush();
+        graphics.blit(texture, bounds.x(), bounds.y(), bounds.width(), bounds.height(), 0, target.height,
+                target.width, -target.height, target.width, target.height);
+    }
+
     private void resize(Minecraft game, int width, int height) {
         if (target == null) {
             target = new TextureTarget(width, height, true, Minecraft.ON_OSX);

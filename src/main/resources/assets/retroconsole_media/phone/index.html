@@ -44,6 +44,7 @@ html #phone-home-lab .phl-case { box-shadow: inset 0 3px var(--case-edge), inset
 html #phone-home-lab .phl-case {
   box-shadow: inset 0 3px var(--case-edge), inset 3px 0 var(--case-side), inset -5px 0 var(--frame), inset 0 -7px var(--case-bottom);
 }
+html #phone-home-lab[data-app-frame] .phl-screen > * { visibility: hidden; }
 html #phone-home-lab .phl-icon-addon { background: var(--raised); color: var(--ink); }
 html #phone-home-lab .phl-addon-icon { width: 68%; height: 68%; object-fit: contain; image-rendering: pixelated; }
 html #phone-home-lab .phl-game-status:not(:empty) {
@@ -5043,7 +5044,14 @@ html #phone-home-lab .phl-game-status:not(:empty) {
     root.dataset.gameHeld = String(value);
   }
 
+  window.addEventListener("phone-app-frame", ({ detail }) => {
+    root.dataset.appFrame = "";
+    syncOrientation(detail.landscape);
+    showHeldDisplay(false);
+    acknowledgeLayout("app.frame.ready", detail.layoutId);
+  });
   window.addEventListener("phone-opened", ({ detail }) => {
+    delete root.dataset.appFrame;
     appShown = true;
     syncOrientation(detail.landscape);
     showHeldDisplay(false);
@@ -5052,6 +5060,7 @@ html #phone-home-lab .phl-game-status:not(:empty) {
     if (connected) loadNative().catch(reportFailure);
   });
   window.addEventListener("phone-held", ({ detail }) => {
+    delete root.dataset.appFrame;
     syncOrientation(detail.landscape);
     showHeldDisplay(true);
     acknowledgeLayout("held.ready", detail.layoutId);

@@ -58,6 +58,11 @@ public final class RetroConsoleMediaClient {
         if (active.browser != null) active.browser.captureWorld(minecraft);
     }
 
+    public static void renderHeldApps(Minecraft minecraft) {
+        if (active == null || minecraft.screen != null || minecraft.player == null || minecraft.options.hideGui) return;
+        active.registry.heldApps().forEach(app -> app.renderDisplay(minecraft));
+    }
+
     public void tick(Minecraft minecraft) {
         registry.heldApps().forEach(app -> app.tick(minecraft));
         timer.tick(minecraft);

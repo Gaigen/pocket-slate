@@ -9,10 +9,27 @@ import net.minecraft.client.gui.GuiGraphics;
 final class PhoneAppChrome implements PhoneAppWindow {
     private final PhoneOrientation orientation;
     private final PhonePreferences preferences;
+    private final LauncherFrame launcher;
 
     PhoneAppChrome(PhoneOrientation orientation, PhonePreferences preferences) {
+        this(orientation, preferences, null);
+    }
+
+    PhoneAppChrome(PhoneOrientation orientation, PhonePreferences preferences, LauncherFrame launcher) {
         this.orientation = orientation;
         this.preferences = preferences;
+        this.launcher = launcher;
+    }
+
+    @Override
+    public boolean drawLauncher(GuiGraphics graphics, int width, int height) {
+        if (launcher == null) return PhoneAppWindow.super.drawLauncher(graphics, width, height);
+        graphics.fill(0, 0, width, height, 0x58000000);
+        return launcher.draw(graphics, layout(width, height).canvas(), orientation, this);
+    }
+
+    interface LauncherFrame {
+        boolean draw(GuiGraphics graphics, Bounds canvas, PhoneOrientation orientation, PhoneAppChrome view);
     }
 
     @Override

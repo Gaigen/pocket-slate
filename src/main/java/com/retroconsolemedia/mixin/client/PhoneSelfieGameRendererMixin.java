@@ -2,6 +2,7 @@ package com.retroconsolemedia.mixin.client;
 
 import com.retroconsolemedia.client.PhoneSelfieRender;
 import com.retroconsolemedia.client.PhoneScreenShareClient;
+import com.retroconsolemedia.client.RetroConsoleMediaClient;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
@@ -21,6 +22,7 @@ abstract class PhoneSelfieGameRendererMixin {
         if (renderLevel) {
             PhoneSelfieRender.render(minecraft, tracker);
             PhoneScreenShareClient.capture(minecraft);
+            RetroConsoleMediaClient.renderHeldApps(minecraft);
         }
     }
 }

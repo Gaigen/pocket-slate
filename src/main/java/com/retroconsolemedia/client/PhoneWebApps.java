@@ -41,6 +41,8 @@ final class PhoneWebApps {
     private final PhoneWebCamera camera;
     private final PhoneActivity activity;
     private final IntPredicate acceptHeldLayout;
+    private final PhoneAppChrome.LauncherFrame launcherFrame;
+    private final IntPredicate acceptAppFrameLayout;
     private final Predicate<PhoneBrowserScreen> ownsScreen;
     private final Supplier<InteractionHand> heldHand;
     private final Map<ResourceLocation, PhoneApp> modules;
@@ -48,7 +50,8 @@ final class PhoneWebApps {
 
     PhoneWebApps(PhonePreferences preferences, PhoneJournal journal, PhoneTimer timer, PhonePhotos photos,
                  PhoneApps.Registry registry, PhoneWebCamera camera, PhoneActivity activity,
-                 IntPredicate acceptHeldLayout, Predicate<PhoneBrowserScreen> ownsScreen, Supplier<InteractionHand> heldHand) {
+                 IntPredicate acceptHeldLayout, Predicate<PhoneBrowserScreen> ownsScreen, Supplier<InteractionHand> heldHand,
+                 PhoneAppChrome.LauncherFrame launcherFrame, IntPredicate acceptAppFrameLayout) {
         this.preferences = preferences;
         this.journal = journal;
         this.timer = timer;
@@ -56,6 +59,8 @@ final class PhoneWebApps {
         this.camera = camera;
         this.activity = activity;
         this.acceptHeldLayout = acceptHeldLayout;
+        this.launcherFrame = launcherFrame;
+        this.acceptAppFrameLayout = acceptAppFrameLayout;
         this.ownsScreen = ownsScreen;
         this.heldHand = heldHand;
         this.modules = registry.apps().stream().filter(app -> !app.id().getNamespace().equals(RetroConsoleMedia.MOD_ID))
@@ -122,6 +127,7 @@ final class PhoneWebApps {
             case "layout.ready" -> screen != null
                     && screen.acceptLayout(request.get("layoutId").getAsInt());
             case "held.ready" -> acceptHeldLayout.test(request.get("layoutId").getAsInt());
+            case "app.frame.ready" -> acceptAppFrameLayout.test(request.get("layoutId").getAsInt());
             case "appearance" -> appearance(request);
             case "camera.layout" -> {
                 var layout = new PhoneWebCamera.Layout(request.get("x").getAsFloat(), request.get("y").getAsFloat(),
@@ -309,7 +315,7 @@ final class PhoneWebApps {
         var orientation = app.orientations().contains(screen.orientation()) ? screen.orientation()
                 : app.orientations().iterator().next();
         try {
-            var context = new PhoneAppContext(screen, orientation, preferences::theme, new PhoneAppChrome(orientation, preferences),
+            var context = new PhoneAppContext(screen, orientation, preferences::theme, new PhoneAppChrome(orientation, preferences, launcherFrame),
                     screen.hand(), screen.hasHeldPointer());
             game.setScreen(Objects.requireNonNull(app.open().apply(context), "Phone module screen"));
             return true;

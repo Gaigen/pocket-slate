@@ -17,13 +17,20 @@ public interface PhoneHeldApp {
 
     Frame frame(Minecraft minecraft, ItemStack handset);
 
+    /** Updates a held display while the player is in the world with no GUI open. */
+    default void renderDisplay(Minecraft minecraft) {}
+
     /** Return false for a display with content that must stay on the local client. */
     default boolean sharesDisplay(Minecraft minecraft, ItemStack handset) { return true; }
 
     default void close(Minecraft minecraft) {}
 
     /** A live texture, or a status to show while the app has no frame to draw. */
-    record Frame(ResourceLocation texture, float aspect, Component status) {
+    record Frame(ResourceLocation texture, float aspect, Component status, boolean flippedY) {
+        public Frame(ResourceLocation texture, float aspect, Component status) {
+            this(texture, aspect, status, false);
+        }
+
         public Frame(ResourceLocation texture, float aspect) {
             this(texture, aspect, null);
         }

@@ -18,5 +18,5 @@ dependencies {
     mappings loom.officialMojangMappings()
     modImplementation 'net.fabricmc:fabric-loader:0.20.1'
     modImplementation files(providers.gradleProperty('phoneJar').getOrElse(
-            '../../build/libs/pocket-slate-0.1.0-chromium.23+1.21.1-fabric.jar'))
+            '../../build/libs/pocket-slate-0.1.0-chromium.24+1.21.1-fabric.jar'))
 }

@@ -4,9 +4,11 @@ import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.retroconsolemedia.PhoneItem;
 import com.retroconsolemedia.api.client.PhoneAppContext;
+import com.retroconsolemedia.api.client.PhoneAppWindow.Bounds;
 import com.retroconsolemedia.api.client.PhoneOrientation;
 import com.retroconsoleweb.BrowserSurface;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -136,7 +138,7 @@ final class PhoneBrowserSession {
         var home = new PhoneBrowserScreen(handset.surface, handset.camera, orientation,
                 InteractionHand.MAIN_HAND, new PhoneHeldPointer(handset::matches));
         var context = new PhoneAppContext(home, orientation, preferences::theme,
-                new PhoneAppChrome(orientation, preferences), InteractionHand.MAIN_HAND, true);
+                new PhoneAppChrome(orientation, preferences, handset::drawAppFrame), InteractionHand.MAIN_HAND, true);
         var owner = registry.displayOwner(minecraft, stack);
         var runningApp = registry.resume(minecraft, context, owner);
         if (runningApp != null) {
@@ -152,7 +154,8 @@ final class PhoneBrowserSession {
     private void showBrowser(Minecraft minecraft, Handset handset, PhoneOrientation orientation, InteractionHand hand) {
         handset.updateHeld(null);
         var home = new PhoneBrowserScreen(handset.surface, handset.camera, orientation, hand);
-        registry.open(minecraft, new PhoneAppContext(home, orientation, preferences::theme, new PhoneAppChrome(orientation, preferences), hand));
+        registry.open(minecraft, new PhoneAppContext(home, orientation, preferences::theme,
+                new PhoneAppChrome(orientation, preferences, handset::drawAppFrame), hand));
         if (minecraft.screen == home) lastOpened = handset;
         clearPending();
     }
@@ -286,6 +289,9 @@ final class PhoneBrowserSession {
         private PhoneOrientation heldOrientation;
         private int heldLayoutId;
         private boolean heldLayoutReady;
+        private PhoneAppChrome appFrame;
+        private int appFrameLayoutId;
+        private boolean appFrameReady;
 
         Handset(ItemStack stack) {
             this.stack = stack;
@@ -310,7 +316,8 @@ final class PhoneBrowserSession {
                 if (id == null) id = PhoneItem.handsetId(held);
                 if (surface == null && page != null) {
                     var apps = new PhoneWebApps(preferences, journal, timer, photos, registry, camera, activity,
-                            this::acceptHeldLayout, screen -> screen.uses(surface), () -> heldIn);
+                            this::acceptHeldLayout, screen -> screen.uses(surface), () -> heldIn,
+                            this::drawAppFrame, this::acceptAppFrameLayout);
                     surface = BrowserSurface.openLocal(page, WEB_WIDTH, WEB_HEIGHT, DEVICE_SCALE, apps::query);
                 }
             }
@@ -331,6 +338,26 @@ final class PhoneBrowserSession {
             layout.addProperty("layoutId", id);
             layout.addProperty("landscape", orientation == PhoneOrientation.LANDSCAPE);
             surface.sendLocalEvent("phone-held", layout);
+        }
+
+        boolean drawAppFrame(GuiGraphics graphics, Bounds canvas, PhoneOrientation orientation, PhoneAppChrome view) {
+            if (appFrame != view) {
+                appFrame = view;
+                appFrameReady = false;
+                var layout = new JsonObject();
+                layout.addProperty("layoutId", ++appFrameLayoutId);
+                layout.addProperty("landscape", orientation == PhoneOrientation.LANDSCAPE);
+                surface.sendLocalEvent("phone-app-frame", layout);
+            }
+            if (!appFrameReady) return false;
+            surface.draw(graphics, canvas.x(), canvas.y(), canvas.width(), canvas.height());
+            return true;
+        }
+
+        boolean acceptAppFrameLayout(int id) {
+            if (appFrame == null || id != appFrameLayoutId) return false;
+            appFrameReady = true;
+            return true;
         }
 
         boolean acceptHeldLayout(int id) {

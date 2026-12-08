@@ -161,7 +161,8 @@ public final class PhoneHeldDisplay {
                 pose.pushPose();
                 pose.translate((width - frameWidth) / 2f, (height - frameHeight) / 2f, .2f);
                 pose.scale(frameWidth, frameHeight, 1);
-                quad(pose, buffers, RenderType.text(appFrame.texture()), 1, 1, 0xFFFFFFFF, 0, 0, 1, 1);
+                int top = appFrame.flippedY() ? 1 : 0;
+                quad(pose, buffers, RenderType.text(appFrame.texture()), 1, 1, 0xFFFFFFFF, 0, top, 1, 1 - top);
                 pose.popPose();
             } else if (appFrame.status() != null) {
                 pose.pushPose();

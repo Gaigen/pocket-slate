@@ -8,6 +8,12 @@ public interface PhoneAppWindow {
 
     void draw(GuiGraphics graphics, int screenWidth, int screenHeight);
 
+    /** Draws the launcher's own handset around the glass. Returns false while its frame loads. */
+    default boolean drawLauncher(GuiGraphics graphics, int screenWidth, int screenHeight) {
+        draw(graphics, screenWidth, screenHeight);
+        return true;
+    }
+
     default Bounds glass(int screenWidth, int screenHeight) {
         return viewport(screenWidth, screenHeight);
     }
