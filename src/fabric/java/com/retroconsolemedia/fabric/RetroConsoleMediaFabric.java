@@ -8,6 +8,7 @@ import com.retroconsolemedia.remote.PhoneRemote;
 import com.retroconsolemedia.weather.PhoneWeather;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -30,6 +31,13 @@ public final class RetroConsoleMediaFabric implements ModInitializer {
                 new PhoneItem(new Item.Properties().stacksTo(1)));
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(contents -> contents.accept(phone));
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.REDSTONE_BLOCKS).register(contents -> contents.accept(receiverItem));
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, RetroConsoleMedia.DEVICE_TAB, FabricItemGroup.builder()
+                .title(RetroConsoleMedia.DEVICE_TAB_TITLE)
+                .icon(phone::getDefaultInstance)
+                .displayItems((parameters, output) -> {
+                    output.accept(phone);
+                    output.accept(receiverItem);
+                }).build());
 
         var packets = new ServerPhonePackets() {
             @Override

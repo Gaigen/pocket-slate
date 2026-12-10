@@ -46,7 +46,7 @@ html #phone-home-lab .phl-case {
 }
 html #phone-home-lab[data-app-frame] .phl-screen > * { visibility: hidden; }
 html #phone-home-lab .phl-icon-addon { background: var(--raised); color: var(--ink); }
-html #phone-home-lab .phl-addon-icon { width: 68%; height: 68%; object-fit: contain; image-rendering: pixelated; }
+html #phone-home-lab .phl-addon-icon { width: 68%; height: 68%; object-fit: contain; }
 html #phone-home-lab .phl-game-status:not(:empty) {
   position: absolute; z-index: 8; bottom: 31px; inset-inline: 8px; padding: 8px 10px;
   color: var(--ink); background: var(--raised); border-radius: 6px; pointer-events: none;
@@ -798,6 +798,7 @@ html #phone-home-lab .phl-game-status:not(:empty) {
   }
 
   #phone-home-lab .phl-icon svg { width: 19px; height: 19px; stroke-width: 1.8; }
+  #phone-home-lab[data-game-held] .phl-icon svg { stroke-width: 2.15; }
   #phone-home-lab .phl-icon-notes { color: #422f1b; background: #efd89c; }
   #phone-home-lab .phl-icon-camera { color: #e5f0e2; background: #3c5447; }
   #phone-home-lab .phl-icon-gallery { color: #253f38; background: #abd0bd; }
@@ -2305,6 +2306,52 @@ html #phone-home-lab .phl-game-status:not(:empty) {
   }
   #phone-home-lab[data-orientation="landscape"] .phl-library {
     grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  #phone-home-lab[data-game-in-hand] [data-page="apps"] {
+    padding: 26px 10px 24px;
+  }
+  #phone-home-lab[data-game-in-hand] [data-page="apps"] header {
+    margin-bottom: 5px;
+    gap: 5px;
+  }
+  #phone-home-lab[data-game-in-hand] [data-page="apps"] .phl-back {
+    width: 36px;
+    height: 36px;
+  }
+  #phone-home-lab[data-game-in-hand] .phl-library {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 4px;
+  }
+  #phone-home-lab[data-game-in-hand][data-orientation="landscape"] .phl-library {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  #phone-home-lab[data-game-in-hand][data-orientation="portrait"] .phl-library .phl-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+  }
+  #phone-home-lab[data-game-in-hand] .phl-library .phl-app {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+    padding: 3px 2px;
+  }
+  #phone-home-lab[data-game-in-hand] .phl-library .phl-app > span:last-child {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    flex: none;
+    max-width: 100%;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: normal;
   }
   #phone-home-lab[data-orientation="landscape"] :is(.phl-notes-list, .phl-marks-list, .phl-settings-menu) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -5038,10 +5085,11 @@ html #phone-home-lab .phl-game-status:not(:empty) {
     }));
   }
 
-  function showHeldDisplay(value) {
+  function showHeldDisplay(value, interactive = false) {
     held = value;
     screen.inert = value;
     root.dataset.gameHeld = String(value);
+    root.toggleAttribute("data-game-in-hand", value || interactive);
   }
 
   window.addEventListener("phone-app-frame", ({ detail }) => {
@@ -5054,7 +5102,7 @@ html #phone-home-lab .phl-game-status:not(:empty) {
     delete root.dataset.appFrame;
     appShown = true;
     syncOrientation(detail.landscape);
-    showHeldDisplay(false);
+    showHeldDisplay(false, detail.handheld);
     acknowledgeLayout("layout.ready", detail.layoutId);
     announceView();
     if (connected) loadNative().catch(reportFailure);

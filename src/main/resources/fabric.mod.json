@@ -3,7 +3,8 @@
   "id": "retroconsole_media",
   "version": "${version}",
   "name": "Pocket Slate",
-  "description": "A standalone phone with a launcher for Minecraft apps.",
+  "description": "A handheld phone with a customizable home screen, built-in apps and add-on support.",
+  "authors": ["Gaigen"],
   "environment": "*",
   "entrypoints": {
     "main": [

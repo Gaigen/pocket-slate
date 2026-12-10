@@ -2,8 +2,8 @@
 
 A first Pocket Slate add-on for Minecraft 1.21.1. The shared [example module](src/main/java/example/phoneaddon/ExamplePhoneModule.java) implements `PhoneModule` and registers two entries.
 
-- **World Clock** is a portrait app. Its screen reads the current theme and uses `context.home()` to return to the screen that opened it.
-- **World Seconds** is a live widget linked to World Clock. It displays the loaded world's game time in seconds and opens the app when clicked.
+- **World Clock** runs in portrait and landscape. It draws inside the handset, reads the current theme and shows the in-game time and day. It uses `context.home()` to return to the screen that opened it.
+- The **World Clock** widget shows the in-game time and opens the app when clicked. The widget keeps the original `world_seconds` ID so existing placements still work.
 
 ## Build and try it
 
@@ -16,7 +16,7 @@ Build Pocket Slate for the same loader first. From the Pocket Slate repository r
 
 On Linux and macOS, use `./gradlew`. Both projects accept `-PphoneJar=<absolute path>` for a custom phone build. Use the remapped JAR on Fabric.
 
-Place the example JAR in the client's `mods/` directory along with Pocket Slate and Inlay Web for the same loader. The full launcher is required to browse and pin the example widget. Open **All Apps** to find **World Clock**. In home-screen edit mode, select an empty slot and add **World Seconds**.
+Place the example JAR in the client's `mods/` directory along with Pocket Slate and Inlay Web for the same loader. The full launcher is required to browse and pin the example widget. Open **All Apps** to find **World Clock**. In home-screen edit mode, select an empty slot and add **World Clock**.
 
 ## Use it as a template
 

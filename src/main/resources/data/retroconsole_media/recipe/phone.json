@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["CGC", "CRC", " Q "],
+  "key": {
+    "C": {"item": "minecraft:copper_ingot"},
+    "G": {"item": "minecraft:glass_pane"},
+    "R": {"item": "minecraft:redstone"},
+    "Q": {"item": "minecraft:quartz"}
+  },
+  "result": {"id": "retroconsole_media:phone", "count": 1}
+}

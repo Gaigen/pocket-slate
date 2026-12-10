@@ -1,5 +1,7 @@
 {
   "phone_addon_example.app.clock": "Часы мира",
-  "phone_addon_example.widget.world_seconds": "Время мира",
-  "phone_addon_example.widget.detail": "Время мира, с"
+  "phone_addon_example.app.day": "День %s",
+  "phone_addon_example.app.no_world": "Мир не открыт",
+  "phone_addon_example.widget.world_seconds": "Часы мира",
+  "phone_addon_example.widget.detail": "Игровое время"
 }

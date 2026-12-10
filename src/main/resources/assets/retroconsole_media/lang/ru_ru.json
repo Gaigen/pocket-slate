@@ -1,4 +1,5 @@
 {
+  "itemGroup.retroconsole_media.devices": "Pocket Slate",
   "item.retroconsole_media.phone": "Телефон",
   "item.retroconsole_media.phone.rotate": "Shift + ПКМ, чтобы повернуть телефон",
   "item.retroconsole_media.phone.open": "ПКМ открывает приложения",
@@ -155,5 +156,14 @@
   "screen.retroconsole_media.remote.switch_on": "Включить",
   "screen.retroconsole_media.remote.switch_off": "Выключить",
   "screen.retroconsole_media.remote.activate": "Послать импульс",
-  "screen.retroconsole_media.remote.unlink": "Отвязать"
+  "screen.retroconsole_media.remote.unlink": "Отвязать",
+  "screen.retroconsole_media.chromium.title": "Подготовка телефона",
+  "screen.retroconsole_media.chromium.description": "Скачай Chromium, чтобы открыть интерфейс телефона.",
+  "screen.retroconsole_media.chromium.download": "Скачать Chromium",
+  "screen.retroconsole_media.chromium.retry": "Повторить",
+  "screen.retroconsole_media.chromium.size": "Размер загрузки: %s МБ",
+  "screen.retroconsole_media.chromium.progress": "Загрузка Chromium",
+  "screen.retroconsole_media.chromium.received": "%s / %s МБ",
+  "screen.retroconsole_media.chromium.extracting": "Установка Chromium…",
+  "screen.retroconsole_media.chromium.failed": "Не удалось установить Chromium. Проверь интернет и свободное место и попробуй снова."
 }

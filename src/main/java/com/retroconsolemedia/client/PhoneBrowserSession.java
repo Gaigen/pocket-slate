@@ -4,9 +4,11 @@ import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.retroconsolemedia.PhoneItem;
 import com.retroconsolemedia.api.client.PhoneAppContext;
+import com.retroconsolemedia.api.client.PhoneAppView;
 import com.retroconsolemedia.api.client.PhoneAppWindow.Bounds;
 import com.retroconsolemedia.api.client.PhoneOrientation;
 import com.retroconsoleweb.BrowserSurface;
+import com.retroconsoleweb.ChromiumRuntime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -52,6 +54,7 @@ final class PhoneBrowserSession {
     private InteractionHand pendingHand;
     private PhoneHomeScreen fallback;
     private Path page;
+    private boolean interactiveRuntime = true;
     private boolean started;
     private boolean unavailable;
     private boolean stopped;
@@ -67,15 +70,16 @@ final class PhoneBrowserSession {
 
     void tick(Minecraft minecraft) {
         activity.tick(minecraft);
+        if (runtimeNeedsPreparation()) return;
         var player = minecraft.player;
         var main = player == null ? ItemStack.EMPTY : player.getMainHandItem();
         var off = player == null ? ItemStack.EMPTY : player.getOffhandItem();
         boolean showInHand = PhoneOverlayScreen.showsHeldDisplay(minecraft);
-        var expandedHand = !showInHand && minecraft.screen instanceof PhoneSharedScreen phone ? phone.sharedHand() : null;
+        var expandedHand = !showInHand && minecraft.screen instanceof PhoneAppView.Glass phone ? phone.sharedHand() : null;
         boolean renderHeld = player != null && !player.isSpectator() && minecraft.getCameraEntity() == player
                 && (showInHand || expandedHand != null);
 
-        var panelPointer = minecraft.screen instanceof PhoneOverlayScreen screen && screen.drawsHeldPanel()
+        var panelPointer = minecraft.screen instanceof PhoneAppView screen && screen.drawsHeldPanel()
                 ? screen.heldPointer() : null;
         if (isPhone(main) || isPhone(off)) preload(minecraft);
         if (!unavailable) {
@@ -114,6 +118,14 @@ final class PhoneBrowserSession {
     }
 
     void open(Minecraft minecraft, InteractionHand hand, PhoneHomeScreen nativeHome) {
+        if (runtimeNeedsPreparation()) {
+            minecraft.setScreen(new PhoneChromiumSetupScreen(nativeHome.orientation, preferences, hand,
+                    minecraft.player.getItemInHand(hand), () -> {
+                        minecraft.setScreen(null);
+                        open(minecraft, hand, nativeHome);
+                    }));
+            return;
+        }
         preload(minecraft);
         if (unavailable) {
             registry.open(minecraft, nativeHome.appContext(nativeHome.orientation));
@@ -227,6 +239,16 @@ final class PhoneBrowserSession {
         return false;
     }
 
+    private boolean runtimeNeedsPreparation() {
+        if (!interactiveRuntime) return false;
+        try {
+            return ChromiumRuntime.needsPreparation();
+        } catch (NoClassDefFoundError | NoSuchMethodError oldInlayWeb) {
+            interactiveRuntime = false;
+            return false;
+        }
+    }
+
     private void preload(Minecraft minecraft) {
         if (started) return;
         started = true;
@@ -299,6 +321,8 @@ final class PhoneBrowserSession {
         private PhoneAppChrome appFrame;
         private int appFrameLayoutId;
         private boolean appFrameReady;
+        private PhoneOrientation drawnAppOrientation;
+        private boolean appFrameTurned;
 
         Handset(ItemStack stack) {
             this.stack = stack;
@@ -352,6 +376,7 @@ final class PhoneBrowserSession {
             if (appFrame != view) {
                 appFrame = view;
                 appFrameReady = false;
+                appFrameTurned = drawnAppOrientation != null && orientation != drawnAppOrientation;
                 var layout = new JsonObject();
                 layout.addProperty("layoutId", ++appFrameLayoutId);
                 layout.addProperty("landscape", orientation == PhoneOrientation.LANDSCAPE);
@@ -359,12 +384,23 @@ final class PhoneBrowserSession {
             }
             if (!appFrameReady) return false;
             fitLauncherRaster(surface, canvas.width(), canvas.height());
+            surface.updateTexture();
+            if (!surface.ready()) return false;
             surface.draw(graphics, canvas.x(), canvas.y(), canvas.width(), canvas.height());
+            drawnAppOrientation = orientation;
             return true;
         }
 
         boolean acceptAppFrameLayout(int id) {
             if (appFrame == null || id != appFrameLayoutId) return false;
+            if (!appFrameReady && appFrameTurned) {
+                try {
+                    // The layout acknowledgement can arrive before Chromium's first paint of the new frame.
+                    surface.invalidateFrame();
+                } catch (NoSuchMethodError oldInlayWeb) {
+                    // Older optional Inlay Web builds used the layout acknowledgement alone.
+                }
+            }
             appFrameReady = true;
             return true;
         }

@@ -49,6 +49,7 @@ public final class PhoneAppCanvas {
                 var graphics = new CanvasGraphics(game, outer, width, height);
                 draw.accept(graphics);
                 graphics.flush();
+                sealAlpha();
             } finally {
                 modelView.popMatrix();
                 RenderSystem.applyModelViewMatrix();
@@ -57,6 +58,19 @@ public final class PhoneAppCanvas {
             RenderSystem.disableScissor();
             RenderSystem.setProjectionMatrix(projection, sorting);
             game.getMainRenderTarget().bindWrite(true);
+        }
+    }
+
+    private static void sealAlpha() {
+        // GUI blends can replace destination alpha even over an opaque background.
+        // The resulting app canvas is a filled display when sampled in the world.
+        RenderSystem.disableScissor();
+        RenderSystem.colorMask(false, false, false, true);
+        try {
+            RenderSystem.clearColor(0, 0, 0, 1);
+            RenderSystem.clear(GL11C.GL_COLOR_BUFFER_BIT, Minecraft.ON_OSX);
+        } finally {
+            RenderSystem.colorMask(true, true, true, true);
         }
     }
 
@@ -74,6 +88,8 @@ public final class PhoneAppCanvas {
             target.setClearColor(0, 0, 0, 1);
             game.getTextureManager().register(texture, new AbstractTexture() {
                 @Override public int getId() { return target.getColorTextureId(); }
+                // World render types otherwise switch the canvas back to nearest sampling.
+                @Override public void setFilter(boolean blur, boolean mipmap) { super.setFilter(true, false); }
                 @Override public void releaseId() {}
                 @Override public void load(ResourceManager resources) {}
             });

@@ -2,6 +2,7 @@ package com.retroconsolemedia.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.retroconsolemedia.api.client.PhoneAppView;
 import com.retroconsolemedia.api.client.PhoneAppWindow;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
@@ -12,7 +13,7 @@ import org.lwjgl.glfw.GLFW;
 import java.util.function.Predicate;
 
 /** Maps the native mouse cursor onto the glass quad drawn by the first-person item renderer. */
-public final class PhoneHeldPointer {
+public final class PhoneHeldPointer implements PhoneAppView.Pointer {
     private final Predicate<ItemStack> matches;
     private Matrix4f clipToGlass;
     private final boolean menuButton;
@@ -29,7 +30,7 @@ public final class PhoneHeldPointer {
         this.menuButton = menuButton;
     }
 
-    public void reset() {
+    @Override public void reset() {
         clipToGlass = null;
         centered = false;
     }
@@ -45,7 +46,7 @@ public final class PhoneHeldPointer {
         return menu != null && point != null && menu.contains(point.x() * glassWidth, point.y() * glassHeight);
     }
 
-    public boolean matches(ItemStack stack) {
+    @Override public boolean matches(ItemStack stack) {
         return matches.test(stack);
     }
 
@@ -67,7 +68,7 @@ public final class PhoneHeldPointer {
         centered = true;
     }
 
-    public Point point(double x, double y, int width, int height) {
+    @Override public Point point(double x, double y, int width, int height) {
         if (clipToGlass == null) return null;
         float ndcX = (float) (x * 2 / width - 1);
         float ndcY = (float) (1 - y * 2 / height);
@@ -77,7 +78,7 @@ public final class PhoneHeldPointer {
         return intersection.isFinite() ? new Point(intersection.x, intersection.y) : null;
     }
 
-    public record Point(float x, float y) {
+    public record Point(float x, float y) implements PhoneAppView.Point {
         public boolean inside() { return x >= 0 && x < 1 && y >= 0 && y < 1; }
     }
 }

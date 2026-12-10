@@ -73,6 +73,7 @@ final class PhoneBrowserScreen extends Screen implements PhoneOverlayScreen, Pho
         var layout = new JsonObject();
         layout.addProperty("layoutId", layoutId);
         layout.addProperty("landscape", orientation == PhoneOrientation.LANDSCAPE);
+        layout.addProperty("handheld", hasHeldPointer());
         surface.focus(true);
         surface.sendLocalEvent("phone-opened", layout);
     }

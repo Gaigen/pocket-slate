@@ -4,9 +4,10 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="phone_addon_example"
-version="0.1.0"
+version="0.1.2"
 displayName="Phone Add-on Example"
 description="A sample app and live widget for the Pocket Slate phone."
+authors="Gaigen"
 displayTest="IGNORE_ALL_VERSION"
 
 [[dependencies.phone_addon_example]]
@@ -24,6 +25,6 @@ side="CLIENT"
 [[dependencies.phone_addon_example]]
 modId="retroconsole_media"
 type="required"
-versionRange="[0.1.0-chromium.22,)"
+versionRange="[0.1.0-chromium.28,)"
 ordering="AFTER"
 side="CLIENT"

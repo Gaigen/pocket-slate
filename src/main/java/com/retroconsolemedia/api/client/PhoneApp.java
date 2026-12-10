@@ -8,7 +8,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 
-/** An app's launcher entry. The icon is a 16×16 texture resource. */
+/** An app's launcher entry. Use a square PNG texture with a transparent background for its icon. */
 public record PhoneApp(ResourceLocation id, Component title, ResourceLocation icon,
                        Set<PhoneOrientation> orientations, Function<PhoneAppContext, Screen> open) {
     public PhoneApp(ResourceLocation id, Component title, ResourceLocation icon,

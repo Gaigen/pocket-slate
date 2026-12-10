@@ -1,11 +1,12 @@
 package com.retroconsolemedia.client;
 
-import com.retroconsolemedia.PhoneItem;
+import com.retroconsolemedia.api.client.PhoneAppView;
+import com.retroconsolemedia.api.client.PhoneHandset;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 
 /** Supplies rendering and grip behavior for a phone screen. */
-public interface PhoneOverlayScreen {
+public interface PhoneOverlayScreen extends PhoneAppView {
     default boolean hidesHandsAndHud() { return true; }
 
     default boolean phoneSelfie() { return false; }
@@ -19,14 +20,10 @@ public interface PhoneOverlayScreen {
     default ResourceLocation heldPanelTexture() { return null; }
 
     static boolean showsHeldDisplay(Minecraft game) {
-        return game.screen == null || game.screen instanceof PhoneOverlayScreen phone && !phone.hidesHandsAndHud();
+        return game.screen == null || game.screen instanceof PhoneAppView phone && !phone.hidesHandsAndHud();
     }
 
     static boolean canInteractWithHeldPhone(Minecraft game) {
-        var player = game.player;
-        return player != null && player.isAlive() && !player.isSpectator() && !player.isInvisible()
-                && !player.isScoping() && !player.isSleeping() && !game.options.hideGui
-                && game.getCameraEntity() == player && game.options.getCameraType().isFirstPerson()
-                && PhoneItem.usesBothHands(player);
+        return PhoneHandset.canInteractInHand(game);
     }
 }

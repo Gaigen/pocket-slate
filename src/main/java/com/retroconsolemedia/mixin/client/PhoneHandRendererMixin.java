@@ -5,7 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.retroconsolemedia.PhoneItem;
-import com.retroconsolemedia.client.PhoneOverlayScreen;
+import com.retroconsolemedia.api.client.PhoneAppView;
 import com.retroconsolemedia.client.PhoneScreenShareClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -53,7 +53,7 @@ abstract class PhoneHandRendererMixin {
                                                    InteractionHand hand, float swingProgress, ItemStack item,
                                                    float equipProgress, PoseStack pose, MultiBufferSource buffers,
                                                    int light, CallbackInfo info) {
-        if (Minecraft.getInstance().screen instanceof PhoneOverlayScreen phone && phone.hidesHandsAndHud()) {
+        if (Minecraft.getInstance().screen instanceof PhoneAppView phone && phone.hidesHandsAndHud()) {
             info.cancel();
             return;
         }
@@ -92,7 +92,7 @@ abstract class PhoneHandRendererMixin {
 
         float sway = Mth.sin(Mth.sqrt(swingProgress) * Mth.PI);
         var game = Minecraft.getInstance();
-        boolean panel = game.screen instanceof PhoneOverlayScreen screen && screen.drawsHeldPanel();
+        boolean panel = game.screen instanceof PhoneAppView screen && screen.drawsHeldPanel();
         float scale = landscape ? 0.76f : 0.61f;
         if (panel) {
             float max = landscape ? 1.48f : 1.32f;

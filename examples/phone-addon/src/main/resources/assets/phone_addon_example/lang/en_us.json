@@ -1,5 +1,7 @@
 {
   "phone_addon_example.app.clock": "World Clock",
-  "phone_addon_example.widget.world_seconds": "World Seconds",
-  "phone_addon_example.widget.detail": "World time (s)"
+  "phone_addon_example.app.day": "Day %s",
+  "phone_addon_example.app.no_world": "No world open",
+  "phone_addon_example.widget.world_seconds": "World Clock",
+  "phone_addon_example.widget.detail": "In-game time"
 }

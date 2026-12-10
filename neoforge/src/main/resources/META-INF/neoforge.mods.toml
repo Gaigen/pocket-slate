@@ -6,7 +6,8 @@ license="All Rights Reserved"
 modId="retroconsole_media"
 version="${version}"
 displayName="Pocket Slate"
-description="A modular phone for Minecraft."
+description="A handheld phone with a customizable home screen, built-in apps and add-on support."
+authors="Gaigen"
 
 [[mixins]]
 config="retroconsole_media.mixins.json"

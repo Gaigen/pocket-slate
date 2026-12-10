@@ -12,6 +12,7 @@ import com.retroconsolemedia.weather.PhoneWeather;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -31,15 +32,25 @@ public final class RetroConsoleMediaNeoForge {
     private final DeferredRegister.Items items = DeferredRegister.createItems(RetroConsoleMedia.MOD_ID);
     private final DeferredRegister<BlockEntityType<?>> blockEntities =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, RetroConsoleMedia.MOD_ID);
+    private final DeferredRegister<CreativeModeTab> tabs =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, RetroConsoleMedia.MOD_ID);
 
     public RetroConsoleMediaNeoForge(IEventBus modBus) {
         blocks.register(PhoneRemote.RECEIVER_ID.getPath(), PhoneRemote::createReceiverBlock);
         var receiverItem = items.register(PhoneRemote.RECEIVER_ID.getPath(), PhoneRemote::createReceiverItem);
         var handset = items.register("phone", () -> new PhoneItem(new Item.Properties().stacksTo(1)));
+        tabs.register(RetroConsoleMedia.DEVICE_TAB.getPath(), () -> CreativeModeTab.builder()
+                .title(RetroConsoleMedia.DEVICE_TAB_TITLE)
+                .icon(() -> handset.get().getDefaultInstance())
+                .displayItems((parameters, output) -> {
+                    output.accept(handset.get());
+                    output.accept(receiverItem.get());
+                }).build());
         blockEntities.register(PhoneRemote.RECEIVER_ID.getPath(), PhoneRemote::createReceiverType);
         blocks.register(modBus);
         items.register(modBus);
         blockEntities.register(modBus);
+        tabs.register(modBus);
 
         modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
             if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) event.accept(handset.get());

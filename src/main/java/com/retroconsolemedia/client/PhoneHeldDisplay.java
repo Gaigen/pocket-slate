@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.retroconsolemedia.PhoneItem;
 import com.retroconsolemedia.RetroConsoleMedia;
+import com.retroconsolemedia.api.client.PhoneAppView;
 import com.retroconsolemedia.api.client.PhoneAppWindow;
 import com.retroconsolemedia.api.client.PhoneTheme;
 import net.minecraft.client.Minecraft;
@@ -136,20 +137,23 @@ public final class PhoneHeldDisplay {
         boolean wide = PhoneItem.isLandscape(stack);
         int width = wide ? GLASS_HEIGHT : GLASS_WIDTH;
         int height = wide ? GLASS_WIDTH : GLASS_HEIGHT;
-        var overlay = game.screen instanceof PhoneOverlayScreen screen ? screen : null;
-        var pointer = overlay == null ? null : overlay.heldPointer();
-        if (pointer != null && !pointer.matches(stack)) pointer = null;
+        var overlay = game.screen instanceof PhoneAppView screen ? screen : null;
+        var pointer = overlay != null && overlay.heldPointer() instanceof PhoneHeldPointer projected
+                && projected.matches(stack) ? projected : null;
         if (pointer != null) {
-            if (projectPointer) pointer.updateProjection(pose, width, height);
             if (overlay.drawsHeldPanel()) {
                 var texture = overlay.heldPanelTexture();
+                quad(pose, buffers, WHITE, width, height, preferences.theme().content().background());
+                pose.pushPose();
+                pose.translate(0, 0, .2f);
+                if (projectPointer) pointer.updateProjection(pose, width, height);
                 if (texture != null) {
                     quad(pose, buffers, RenderType.text(texture), width, height, 0xFFFFFFFF, 0, 1, 1, 0);
-                } else {
-                    quad(pose, buffers, WHITE, width, height, preferences.theme().content().background());
                 }
+                pose.popPose();
                 return;
             }
+            if (projectPointer) pointer.updateProjection(pose, width, height);
         }
         var appFrame = RetroConsoleMediaClient.heldFrame(game, stack);
         if (appFrame != null) {

@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.VertexSorting;
 import com.retroconsolemedia.PhoneItem;
 import com.retroconsolemedia.PhoneSharing;
 import com.retroconsolemedia.RetroConsoleMedia;
+import com.retroconsolemedia.api.client.PhoneAppView;
 import com.retroconsolemedia.api.client.PhoneAppWindow;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -84,7 +85,7 @@ public final class PhoneScreenShareClient {
         long now = System.nanoTime();
         if (game.player == null || game.level == null || game.player.isSpectator() || !game.player.isAlive()
                 || encoding || now >= audienceUntil || now < nextCapture || !supported.test(PhoneSharing.Upload.TYPE)) return;
-        var sharing = game.screen instanceof PhoneSharedScreen phone ? phone : null;
+        var sharing = game.screen instanceof PhoneAppView.Glass phone ? phone : null;
         boolean held = PhoneOverlayScreen.showsHeldDisplay(game);
         if (!held && sharing == null) return;
         var hand = chooseHand(game.player);

@@ -1,4 +1,5 @@
 {
+  "itemGroup.retroconsole_media.devices": "Pocket Slate",
   "item.retroconsole_media.phone": "Phone",
   "item.retroconsole_media.phone.rotate": "Sneak + use to turn the phone",
   "item.retroconsole_media.phone.open": "Use to open apps",
@@ -155,5 +156,14 @@
   "screen.retroconsole_media.remote.switch_on": "Switch on",
   "screen.retroconsole_media.remote.switch_off": "Switch off",
   "screen.retroconsole_media.remote.activate": "Send pulse",
-  "screen.retroconsole_media.remote.unlink": "Unpair"
+  "screen.retroconsole_media.remote.unlink": "Unpair",
+  "screen.retroconsole_media.chromium.title": "Set up phone",
+  "screen.retroconsole_media.chromium.description": "Download Chromium to open the phone interface.",
+  "screen.retroconsole_media.chromium.download": "Download Chromium",
+  "screen.retroconsole_media.chromium.retry": "Try again",
+  "screen.retroconsole_media.chromium.size": "Download size: %s MB",
+  "screen.retroconsole_media.chromium.progress": "Downloading Chromium",
+  "screen.retroconsole_media.chromium.received": "%s / %s MB",
+  "screen.retroconsole_media.chromium.extracting": "Installing Chromium…",
+  "screen.retroconsole_media.chromium.failed": "Chromium could not be installed. Check your connection and free space, then try again."
 }

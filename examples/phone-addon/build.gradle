@@ -2,7 +2,7 @@ plugins {
     id 'fabric-loom' version '1.15.5'
 }
 
-version = '0.1.0'
+version = '0.1.2'
 
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -13,10 +13,14 @@ repositories {
     maven { url = 'https://maven.fabricmc.net/' }
 }
 
+def phoneProperties = new Properties()
+file('../../gradle.properties').withInputStream { phoneProperties.load(it) }
+def phoneVersion = phoneProperties.getProperty('mod_version')
+
 dependencies {
     minecraft 'com.mojang:minecraft:1.21.1'
     mappings loom.officialMojangMappings()
     modImplementation 'net.fabricmc:fabric-loader:0.20.1'
     modImplementation files(providers.gradleProperty('phoneJar').getOrElse(
-            '../../build/libs/pocket-slate-0.1.0-chromium.25+1.21.1-fabric.jar'))
+            "../../build/libs/pocket-slate-${phoneVersion}+1.21.1-fabric.jar"))
 }

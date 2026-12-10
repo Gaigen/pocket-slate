@@ -1,15 +1,21 @@
 # Pocket Slate
 
-A modular phone for Minecraft 1.21.1 on Fabric and NeoForge.
+A handheld phone for Minecraft 1.21.1 on Fabric and NeoForge. Open apps in the full handset view or use them in your hands while you play.
 
-Hold the phone in either hand or use both hands when your offhand is empty. The phone supports portrait and landscape layouts, themes, wallpapers, and a customizable home screen. Built-in apps include Notes, Waypoints, Timer, Camera, Gallery, Drawing, Activity, Piano, Weather, Remote, and Calculator.
+Customize the home screen with themes, wallpapers, app shortcuts and resizable widgets. Built-in apps include Notes, Waypoints, Timer, Camera, Gallery, Drawing, Activity, Piano, Weather, Remote, and Calculator. Other mods can add apps and widgets through the [Pocket Slate Add-on API](docs/addon-api.md).
 
 ## Install
 
-- On the **client**, use Java 21 and the phone JAR for your loader. Fabric also requires Fabric API. Install Inlay Web `0.1.0-probe.9` for the full phone UI. The library downloads Chromium on first use. A basic Minecraft UI is available without the library.
-- On a **dedicated server**, install the phone JAR for server weather forecasts, signal receivers, and multiplayer screen sharing. The remote controls receivers in loaded chunks. Nearby players can see the held screen and hear piano notes.
+Use **Minecraft 1.21.1** and **Java 21**. Fabric also requires **Fabric API**.
 
-Find the phone in the Tools & Utilities creative tab. Right-click to open it. Sneak and right-click to rotate it. Press **G** to control the held phone while your offhand is empty.
+- **Client** · Install Pocket Slate for your loader. Add Inlay Web for the full phone interface. On Windows x64, a build of Inlay Web with a runtime catalog opens a one-time Chromium download prompt. Pocket Slate can also open a basic Minecraft interface on its own.
+- **Dedicated server** · Install Pocket Slate for weather forecasts, signal receivers and multiplayer screen sharing. Remote controls act on receivers in loaded chunks. Nearby players can hear piano notes and see screens that the current app shares.
+
+## In game
+
+Find the phone and signal receiver in the **Pocket Slate** creative tab. Pick up redstone to unlock their crafting recipes. Craft a phone using four copper ingots, one glass pane, one redstone dust and one Nether quartz.
+
+Right-click with the phone to open it. Sneak and right-click to rotate it. With the phone in your main hand and your offhand empty, press **G** to control it in the world.
 
 New installations store phone data in `config/pocket-slate/` and captures in `screenshots/pocket-slate/`. Existing installations keep using their saved data and gallery.
 
@@ -33,7 +39,9 @@ Use `runClient` in the relevant Gradle project to start a development client. Th
 
 ## Add-on example
 
-The [World Clock example](examples/phone-addon/README.md) runs on **Fabric and NeoForge**. It registers a portrait app and a live home-screen widget. The widget shows the current world's elapsed game time and opens the app when clicked. The app reads the active theme and returns to the screen that launched it.
+See the [Add-on API v1](docs/addon-api.md) for compatibility and the [add-on roadmap](docs/addon-roadmap.md) for planned projects.
+
+The [World Clock example](examples/phone-addon/README.md) runs on **Fabric and NeoForge**. It registers an app with portrait and landscape layouts and a live home-screen widget. The widget shows in-game time and opens the app when clicked. The app reads the active theme and uses the launcher's handset frame.
 
 - [Shared app and widget code](examples/phone-addon/src/main/java/example/phoneaddon/ExamplePhoneModule.java)
 - [Fabric entrypoint](examples/phone-addon/src/main/resources/fabric.mod.json)
@@ -65,10 +73,14 @@ Build the phone for your loader, then run one of these commands from the reposit
 .\gradlew.bat -p examples/phone-addon/neoforge jar
 ```
 
-Install the example JAR on the client alongside Pocket Slate and Inlay Web. Open **All Apps** and look for **World Clock**. To add the **World Seconds** widget, edit the home screen and select an empty slot.
+Install the example JAR on the client alongside Pocket Slate and Inlay Web. Open **All Apps** and look for **World Clock**. To add its widget, edit the home screen and select an empty slot.
 
 A held app that displays private content can override `PhoneHeldApp.sharesDisplay` and return `false`. Pocket Slate checks the display owner before capture and again before sending an encoded frame.
 
 ## Model source
 
 The editable handset is in [Blockbench format](design/phone.bbmodel). Run `python tools/export_phone.py` to regenerate the geometry and textures. The [portrait](src/main/resources/assets/retroconsole_media/models/item/phone_portrait.json) and [landscape](src/main/resources/assets/retroconsole_media/models/item/phone_landscape.json) item models define the in-hand transforms.
+
+## Credits
+
+Pocket Slate is developed by **Gaigen**. The phone interface uses [Lucide icons](src/main/resources/assets/retroconsole_media/phone/lucide-LICENSE.txt).
