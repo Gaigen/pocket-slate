@@ -8,7 +8,7 @@ Customize the home screen with themes, wallpapers, app shortcuts and resizable w
 
 Use **Minecraft 1.21.1** and **Java 21**. Fabric also requires **Fabric API**.
 
-- **Client** · Install Pocket Slate for your loader. Add Inlay Web for the full phone interface. On Windows x64, Inlay Web `0.1.0-probe.22` offers a one-time **Download Chromium** button when you open the phone. The client downloads the runtime from the [Inlay Web runtime repository](https://github.com/Gaigen/inlay-web-runtime/releases) and verifies its SHA-256. Pocket Slate can also open a basic Minecraft interface on its own.
+- **Client** · Install Pocket Slate for your loader. Add Inlay Web for the full phone interface. On Windows x64, Inlay Web `0.1.0-probe.23` offers a one-time **Download Chromium** button when you open the phone. The client downloads the runtime from the [Inlay Web runtime repository](https://github.com/Gaigen/inlay-web-runtime/releases) and verifies its SHA-256. Pocket Slate can also open a basic Minecraft interface on its own.
 - **Dedicated server** · Install Pocket Slate for weather forecasts, signal receivers and multiplayer screen sharing. Remote controls act on receivers in loaded chunks. Nearby players can hear piano notes and see screens that the current app shares.
 
 ## In game
