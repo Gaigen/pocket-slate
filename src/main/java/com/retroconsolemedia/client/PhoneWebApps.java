@@ -41,6 +41,7 @@ final class PhoneWebApps {
     private final PhoneWebCamera camera;
     private final PhoneActivity activity;
     private final IntPredicate acceptHeldLayout;
+    private final IntPredicate acceptOpeningLayout;
     private final PhoneAppChrome.LauncherFrame launcherFrame;
     private final IntPredicate acceptAppFrameLayout;
     private final Predicate<PhoneBrowserScreen> ownsScreen;
@@ -51,7 +52,8 @@ final class PhoneWebApps {
     PhoneWebApps(PhonePreferences preferences, PhoneJournal journal, PhoneTimer timer, PhonePhotos photos,
                  PhoneApps.Registry registry, PhoneWebCamera camera, PhoneActivity activity,
                  IntPredicate acceptHeldLayout, Predicate<PhoneBrowserScreen> ownsScreen, Supplier<InteractionHand> heldHand,
-                 PhoneAppChrome.LauncherFrame launcherFrame, IntPredicate acceptAppFrameLayout) {
+                 PhoneAppChrome.LauncherFrame launcherFrame, IntPredicate acceptAppFrameLayout,
+                 IntPredicate acceptOpeningLayout) {
         this.preferences = preferences;
         this.journal = journal;
         this.timer = timer;
@@ -59,6 +61,7 @@ final class PhoneWebApps {
         this.camera = camera;
         this.activity = activity;
         this.acceptHeldLayout = acceptHeldLayout;
+        this.acceptOpeningLayout = acceptOpeningLayout;
         this.launcherFrame = launcherFrame;
         this.acceptAppFrameLayout = acceptAppFrameLayout;
         this.ownsScreen = ownsScreen;
@@ -124,8 +127,10 @@ final class PhoneWebApps {
                 yield timerState();
             }
             case "view" -> selectView(game, request);
-            case "layout.ready" -> screen != null
-                    && screen.acceptLayout(request.get("layoutId").getAsInt());
+            case "layout.ready" -> {
+                int id = request.get("layoutId").getAsInt();
+                yield acceptOpeningLayout.test(id) || screen != null && screen.acceptLayout(id);
+            }
             case "held.ready" -> acceptHeldLayout.test(request.get("layoutId").getAsInt());
             case "app.frame.ready" -> acceptAppFrameLayout.test(request.get("layoutId").getAsInt());
             case "appearance" -> appearance(request);

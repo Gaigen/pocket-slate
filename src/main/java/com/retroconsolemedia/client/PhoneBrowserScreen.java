@@ -5,6 +5,7 @@ import com.google.gson.JsonPrimitive;
 import com.retroconsolemedia.api.client.PhoneOrientation;
 import com.retroconsoleweb.BrowserSurface;
 import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -29,6 +30,7 @@ final class PhoneBrowserScreen extends Screen implements PhoneOverlayScreen, Pho
     private boolean pianoShown;
     private int layoutId;
     private boolean layoutReady;
+    private boolean prepared;
     private int canvasLeft;
     private int canvasTop;
     private int canvasWidth;
@@ -69,13 +71,36 @@ final class PhoneBrowserScreen extends Screen implements PhoneOverlayScreen, Pho
         left = handset.x();
         top = handset.y();
 
+        var layout = prepared ? new JsonObject() : requestLayout();
+        layout.addProperty("prepared", prepared);
+        prepared = false;
+        surface.focus(true);
+        surface.sendLocalEvent("phone-opened", layout);
+    }
+
+    private JsonObject requestLayout() {
         layoutId = NEXT_LAYOUT.incrementAndGet();
         var layout = new JsonObject();
         layout.addProperty("layoutId", layoutId);
         layout.addProperty("landscape", orientation == PhoneOrientation.LANDSCAPE);
         layout.addProperty("handheld", hasHeldPointer());
-        surface.focus(true);
-        surface.sendLocalEvent("phone-opened", layout);
+        return layout;
+    }
+
+    void prepare(Minecraft game) {
+        var window = game.getWindow();
+        var canvas = PhoneAppChrome.layout(orientation, window.getGuiScaledWidth(), window.getGuiScaledHeight()).canvas();
+        PhoneBrowserSession.fitLauncherRaster(surface, canvas.width(), canvas.height());
+        surface.sendLocalEvent("phone-prepare-open", requestLayout());
+    }
+
+    boolean matchesLayout(int id) {
+        return layoutId == id;
+    }
+
+    void finishPreparation() {
+        layoutReady = true;
+        prepared = true;
     }
 
     boolean hasHeldPointer() {
@@ -144,7 +169,7 @@ final class PhoneBrowserScreen extends Screen implements PhoneOverlayScreen, Pho
     }
 
     boolean acceptLayout(int id) {
-        if (id != layoutId) return false;
+        if (!matchesLayout(id)) return false;
         layoutReady = true;
         return true;
     }

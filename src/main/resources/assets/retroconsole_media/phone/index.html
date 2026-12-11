@@ -5098,12 +5098,16 @@ html #phone-home-lab .phl-game-status:not(:empty) {
     showHeldDisplay(false);
     acknowledgeLayout("app.frame.ready", detail.layoutId);
   });
-  window.addEventListener("phone-opened", ({ detail }) => {
+  function prepareOpenedLayout(detail) {
     delete root.dataset.appFrame;
-    appShown = true;
     syncOrientation(detail.landscape);
     showHeldDisplay(false, detail.handheld);
     acknowledgeLayout("layout.ready", detail.layoutId);
+  }
+  window.addEventListener("phone-prepare-open", ({ detail }) => prepareOpenedLayout(detail));
+  window.addEventListener("phone-opened", ({ detail }) => {
+    appShown = true;
+    if (!detail.prepared) prepareOpenedLayout(detail);
     announceView();
     if (connected) loadNative().catch(reportFailure);
   });
