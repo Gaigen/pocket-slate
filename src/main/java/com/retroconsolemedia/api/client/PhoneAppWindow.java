@@ -14,6 +14,11 @@ public interface PhoneAppWindow {
         return true;
     }
 
+    /** Draws the shared handset, status bar and home indicator around {@link #viewport}. */
+    default boolean drawAppLayout(GuiGraphics graphics, int screenWidth, int screenHeight) {
+        return drawLauncher(graphics, screenWidth, screenHeight);
+    }
+
     default Bounds glass(int screenWidth, int screenHeight) {
         return viewport(screenWidth, screenHeight);
     }

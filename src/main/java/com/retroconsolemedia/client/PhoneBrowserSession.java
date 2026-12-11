@@ -367,6 +367,7 @@ final class PhoneBrowserSession {
         private PhoneAppChrome appFrame;
         private int appFrameLayoutId;
         private boolean appFrameReady;
+        private boolean appFrameShowsIndicators;
         private PhoneOrientation drawnAppOrientation;
         private boolean appFrameTurned;
 
@@ -419,14 +420,17 @@ final class PhoneBrowserSession {
             surface.sendLocalEvent("phone-held", layout);
         }
 
-        boolean drawAppFrame(GuiGraphics graphics, Bounds canvas, PhoneOrientation orientation, PhoneAppChrome view) {
-            if (appFrame != view) {
+        boolean drawAppFrame(GuiGraphics graphics, Bounds canvas, PhoneOrientation orientation,
+                             PhoneAppChrome view, boolean showIndicators) {
+            if (appFrame != view || appFrameShowsIndicators != showIndicators) {
                 appFrame = view;
+                appFrameShowsIndicators = showIndicators;
                 appFrameReady = false;
                 appFrameTurned = drawnAppOrientation != null && orientation != drawnAppOrientation;
                 var layout = new JsonObject();
                 layout.addProperty("layoutId", ++appFrameLayoutId);
                 layout.addProperty("landscape", orientation == PhoneOrientation.LANDSCAPE);
+                layout.addProperty("showIndicators", showIndicators);
                 surface.sendLocalEvent("phone-app-frame", layout);
             }
             if (!appFrameReady) return false;

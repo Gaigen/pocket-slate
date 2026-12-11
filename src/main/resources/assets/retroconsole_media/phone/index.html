@@ -44,7 +44,12 @@ html #phone-home-lab .phl-case { box-shadow: inset 0 3px var(--case-edge), inset
 html #phone-home-lab .phl-case {
   box-shadow: inset 0 3px var(--case-edge), inset 3px 0 var(--case-side), inset -5px 0 var(--frame), inset 0 -7px var(--case-bottom);
 }
-html #phone-home-lab[data-app-frame] .phl-screen > * { visibility: hidden; }
+html #phone-home-lab[data-app-frame=""] .phl-screen > *,
+html #phone-home-lab[data-app-frame="indicators"] .phl-screen > :not(.phl-status, .phl-home-gesture) {
+  visibility: hidden;
+}
+html #phone-home-lab[data-app-frame="indicators"] .phl-status { display: flex; color: var(--ink); }
+html #phone-home-lab[data-app-frame="indicators"] .phl-home-gesture { display: grid !important; color: var(--ink); }
 html #phone-home-lab .phl-icon-addon { background: var(--raised); color: var(--ink); }
 html #phone-home-lab .phl-addon-icon { width: 68%; height: 68%; object-fit: contain; }
 html #phone-home-lab .phl-game-status:not(:empty) {
@@ -5093,7 +5098,7 @@ html #phone-home-lab .phl-game-status:not(:empty) {
   }
 
   window.addEventListener("phone-app-frame", ({ detail }) => {
-    root.dataset.appFrame = "";
+    root.dataset.appFrame = detail.showIndicators ? "indicators" : "";
     syncOrientation(detail.landscape);
     showHeldDisplay(false);
     acknowledgeLayout("app.frame.ready", detail.layoutId);

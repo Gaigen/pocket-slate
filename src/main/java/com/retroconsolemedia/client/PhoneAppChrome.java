@@ -23,13 +23,23 @@ final class PhoneAppChrome implements PhoneAppWindow {
 
     @Override
     public boolean drawLauncher(GuiGraphics graphics, int width, int height) {
+        return drawLauncherFrame(graphics, width, height, false);
+    }
+
+    @Override
+    public boolean drawAppLayout(GuiGraphics graphics, int width, int height) {
+        return drawLauncherFrame(graphics, width, height, true);
+    }
+
+    private boolean drawLauncherFrame(GuiGraphics graphics, int width, int height, boolean showIndicators) {
         if (launcher == null) return PhoneAppWindow.super.drawLauncher(graphics, width, height);
         graphics.fill(0, 0, width, height, 0x58000000);
-        return launcher.draw(graphics, layout(width, height).canvas(), orientation, this);
+        return launcher.draw(graphics, layout(width, height).canvas(), orientation, this, showIndicators);
     }
 
     interface LauncherFrame {
-        boolean draw(GuiGraphics graphics, Bounds canvas, PhoneOrientation orientation, PhoneAppChrome view);
+        boolean draw(GuiGraphics graphics, Bounds canvas, PhoneOrientation orientation,
+                     PhoneAppChrome view, boolean showIndicators);
     }
 
     @Override
