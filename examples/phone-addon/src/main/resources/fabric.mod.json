@@ -5,12 +5,13 @@
   "name": "Phone Add-on Example",
   "description": "A sample application and live widget for the Pocket Slate phone.",
   "authors": ["Gaigen"],
+  "license": "All Rights Reserved",
   "environment": "client",
   "entrypoints": {
     "pocket_slate:phone_apps": ["example.phoneaddon.ExamplePhoneModule"]
   },
   "depends": {
-    "minecraft": "~1.21.1",
+    "minecraft": "1.21.1",
     "java": ">=21",
     "retroconsole_media": ">=0.1.0-chromium.28"
   }

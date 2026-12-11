@@ -6,7 +6,9 @@ license="All Rights Reserved"
 modId="retroconsole_media"
 version="${version}"
 displayName="Pocket Slate"
-description="A handheld phone with a customizable home screen, built-in apps and add-on support."
+description="A customizable Minecraft phone with built-in apps, widgets, and support for add-ons."
+logoFile="pocket-slate-icon.png"
+logoBlur=false
 authors="Gaigen"
 
 [[mixins]]

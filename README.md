@@ -8,16 +8,25 @@ Customize the home screen with themes, wallpapers, app shortcuts and resizable w
 
 Use **Minecraft 1.21.1** and **Java 21**. Fabric also requires **Fabric API**.
 
-- **Client** · Install Pocket Slate for your loader. Add Inlay Web for the full phone interface. On Windows x64, Inlay Web `0.1.0-probe.23` offers a one-time **Download Chromium** button when you open the phone. The client downloads the runtime from the [Inlay Web runtime repository](https://github.com/Gaigen/inlay-web-runtime/releases) and verifies its SHA-256. Pocket Slate can also open a basic Minecraft interface on its own.
+- **Client** · Install Pocket Slate for your loader. Add Inlay Web for the full phone interface. On Windows x64, Inlay Web `0.1.0-probe.24` offers a one-time **Download Chromium** button when you open the phone. The client downloads the runtime from the [Inlay Web runtime repository](https://github.com/Gaigen/inlay-web-runtime/releases) and verifies its SHA-256. Pocket Slate can also open a basic Minecraft interface on its own.
 - **Dedicated server** · Install Pocket Slate for weather forecasts, signal receivers and multiplayer screen sharing. Remote controls act on receivers in loaded chunks. Nearby players can hear piano notes and see screens that the current app shares.
 
 ## In game
 
-Find the phone and signal receiver in the **Pocket Slate** creative tab. Pick up redstone to unlock their crafting recipes. Craft a phone using four copper ingots, one glass pane, one redstone dust and one Nether quartz.
+Find the phone and signal receiver in the **Pocket Slate** creative tab. Pick up redstone to unlock their crafting recipes.
+
+| Item | Materials |
+| --- | --- |
+| Phone | 4 copper ingots, 1 glass pane, 1 redstone dust, 1 Nether quartz |
+| Signal Receiver | 5 copper ingots, 3 redstone dust, 1 Nether quartz |
 
 Right-click with the phone to open it. Sneak and right-click to rotate it. With the phone in your main hand and your offhand empty, press **G** to control it in the world.
 
-New installations store phone data in `config/pocket-slate/` and captures in `screenshots/pocket-slate/`. Existing installations keep using their saved data and gallery.
+## Settings and saved data
+
+Change appearance and home-screen layout through the phone's **Settings** and **Edit home screen** controls. Preferences and journal data are local to the Minecraft instance. The full launcher also uses the local Inlay Web browser profile for its layout and app state. Phone data and gallery selections are stored in `config/pocket-slate/`, and captures in `screenshots/pocket-slate/`. Older installations keep their existing storage locations.
+
+Configure each Signal Receiver from **Remote**. Receivers support toggle, pulse, and proximity modes in loaded chunks. The base mod currently has no global server configuration file or app allowlist.
 
 ## Build
 
