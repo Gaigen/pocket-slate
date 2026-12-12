@@ -1,20 +1,21 @@
 # World Clock add-on
 
-A first Pocket Slate add-on for Minecraft 1.21.1. The shared [example module](src/main/java/example/phoneaddon/ExamplePhoneModule.java) implements `PhoneModule` and registers two entries.
+World Clock is a Pocket Slate example add-on that you build from source. The shared [example module](src/main/java/example/phoneaddon/ExamplePhoneModule.java) implements `PhoneModule` and registers two entries.
 
 - **World Clock** runs in portrait and landscape. It draws inside the handset, reads the current theme and shows the in-game time and day. It uses `context.home()` to return to the screen that opened it.
 - The **World Clock** widget shows the in-game time and opens the app when clicked. The widget keeps the original `world_seconds` ID so existing placements still work.
 
 ## Build and try it
 
-Build Pocket Slate for the same loader first. From the Pocket Slate repository root, run the command for your loader.
+Check out the Pocket Slate tag for your Minecraft version and build Pocket Slate for your loader first. From the repository root, run `./gradlew` on Linux or macOS or `.\gradlew.bat` on Windows with the arguments below.
 
-| Loader | Command | Output directory |
-| --- | --- | --- |
-| Fabric | `.\gradlew.bat -p examples/phone-addon remapJar` | `examples/phone-addon/build/libs/` |
-| NeoForge | `.\gradlew.bat -p examples/phone-addon/neoforge jar` | `examples/phone-addon/neoforge/build/libs/` |
+| Minecraft | Java | Source tag | Fabric arguments | Forge or NeoForge arguments |
+| --- | --- | --- | --- | --- |
+| 1.20.1 | 17 | [`v0.1.0-chromium.35-mc1.20.1`](https://github.com/Gaigen/pocket-slate/tree/v0.1.0-chromium.35-mc1.20.1/examples/phone-addon) | `-p examples/phone-addon remapJar` | Forge `-p examples/phone-addon/forge jar` |
+| 1.21.1 | 21 | [`v0.1.0-chromium.35`](https://github.com/Gaigen/pocket-slate/tree/v0.1.0-chromium.35/examples/phone-addon) | `-p examples/phone-addon remapJar` | NeoForge `-p examples/phone-addon/neoforge jar` |
+| 26.1.2 | 25 | [`v0.1.0-chromium.35-mc26.1.2`](https://github.com/Gaigen/pocket-slate/tree/v0.1.0-chromium.35-mc26.1.2/examples/phone-addon) | `-p examples/phone-addon jar` | NeoForge `-p examples/phone-addon/neoforge jar` |
 
-On Linux and macOS, use `./gradlew`. Both projects accept `-PphoneJar=<absolute path>` for a custom phone build. Use the remapped JAR on Fabric.
+The Fabric JAR is written to `examples/phone-addon/build/libs/`. Forge and NeoForge write theirs to the loader subdirectory's `build/libs/` directory. Add `-PphoneJar=<absolute path>` to use a custom Pocket Slate build.
 
 Place the example JAR in the client's `mods/` directory along with Pocket Slate and Inlay Web for the same loader. The full launcher is required to browse and pin the example widget. Open **All Apps** to find **World Clock**. In home-screen edit mode, select an empty slot and add **World Clock**.
 

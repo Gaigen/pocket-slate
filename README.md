@@ -1,15 +1,23 @@
 # Pocket Slate
 
-A handheld phone for Minecraft 1.21.1 on Fabric and NeoForge. Open apps in the full handset view or use them in your hands while you play.
+A handheld phone for Minecraft. Open apps in the full handset view or use them in your hands while you play.
 
 Customize the home screen with themes, wallpapers, app shortcuts and resizable widgets. Built-in apps include Notes, Waypoints, Timer, Camera, Gallery, Drawing, Activity, Piano, Weather, Remote, and Calculator. Other mods can add apps and widgets through the [Pocket Slate Add-on API](docs/addon-api.md).
 
 ## Install
 
-Use **Minecraft 1.21.1** and **Java 21**. Fabric also requires **Fabric API**.
+| Minecraft | Java | Loaders | Download |
+| --- | --- | --- | --- |
+| 1.20.1 | 17 | Fabric, Forge | [0.1.0-chromium.35](https://github.com/Gaigen/pocket-slate/releases/tag/v0.1.0-chromium.35-mc1.20.1) |
+| 1.21.1 | 21 | Fabric, NeoForge | [0.1.0-chromium.35](https://github.com/Gaigen/pocket-slate/releases/tag/v0.1.0-chromium.35) |
+| 26.1.2 | 25 | Fabric, NeoForge | [0.1.0-chromium.35](https://github.com/Gaigen/pocket-slate/releases/tag/v0.1.0-chromium.35-mc26.1.2) |
 
-- **Client** · Install Pocket Slate for your loader. Add Inlay Web for the full phone interface. On Windows x64, Inlay Web `0.1.0-probe.24` offers a one-time **Download Chromium** button when you open the phone. The client downloads the runtime from the [Inlay Web runtime repository](https://github.com/Gaigen/inlay-web-runtime/releases) and verifies its SHA-256. Pocket Slate can also open a basic Minecraft interface on its own.
+Choose the build for your Minecraft version and loader. Fabric also requires Fabric API.
+
+- **Client** · Install Pocket Slate for your loader. Add the matching [Inlay Web build](https://github.com/Gaigen/inlay-web#install) for the full phone interface. On Windows x64, Inlay Web `0.1.0-probe.24` offers a one-time **Download Chromium** button when you open the phone. The client downloads the runtime from the [Inlay Web runtime repository](https://github.com/Gaigen/inlay-web-runtime/releases) and verifies its SHA-256. Pocket Slate can also open a basic Minecraft interface on its own.
 - **Dedicated server** · Install Pocket Slate for weather forecasts, signal receivers and multiplayer screen sharing. Remote controls act on receivers in loaded chunks. Nearby players can hear piano notes and see screens that the current app shares.
+
+Install the matching [RetroConsole 0.4.0 build](https://github.com/Gaigen/retroconsole#download) to add **Games** to the launcher. Games opens your local RetroConsole library and saves directly on the phone.
 
 ## In game
 
@@ -30,7 +38,7 @@ Configure each Signal Receiver from **Remote**. Receivers support toggle, pulse,
 
 ## Build
 
-Use Java 21. By default, the build resolves the matching library JAR from a sibling checkout named `inlay-web`. Run the following in the indicated repositories.
+The commands below build the 1.21.1 source on `main` with Java 21. For a port, check out its release tag and follow that tag's build instructions. By default, the build resolves the matching library JAR from a sibling checkout named `inlay-web`. Run the following in the indicated repositories.
 
 ```powershell
 # In inlay-web
@@ -50,7 +58,7 @@ Use `runClient` in the relevant Gradle project to start a development client. Th
 
 See the [Add-on API v1](docs/addon-api.md) for compatibility and the [add-on roadmap](docs/addon-roadmap.md) for planned projects.
 
-The [World Clock example](examples/phone-addon/README.md) runs on **Fabric and NeoForge**. It registers an app with portrait and landscape layouts and a live home-screen widget. The widget shows in-game time and opens the app when clicked. The app reads the active theme and uses the launcher's handset frame.
+The [World Clock example](examples/phone-addon/README.md) can be built from source for all three Minecraft versions using the matching Pocket Slate tags. It registers an app with portrait and landscape layouts and a live home-screen widget. The widget shows in-game time and opens the app when clicked. The app reads the active theme and uses the launcher's handset frame.
 
 - [Shared app and widget code](examples/phone-addon/src/main/java/example/phoneaddon/ExamplePhoneModule.java)
 - [Fabric entrypoint](examples/phone-addon/src/main/resources/fabric.mod.json)
