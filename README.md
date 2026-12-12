@@ -6,11 +6,11 @@ Customize the home screen with themes, wallpapers, app shortcuts and resizable w
 
 ## Install
 
-| Minecraft | Java | Loaders | Download |
-| --- | --- | --- | --- |
-| 1.20.1 | 17 | Fabric, Forge | [0.1.0-chromium.35](https://github.com/Gaigen/pocket-slate/releases/tag/v0.1.0-chromium.35-mc1.20.1) |
-| 1.21.1 | 21 | Fabric, NeoForge | [0.1.0-chromium.35](https://github.com/Gaigen/pocket-slate/releases/tag/v0.1.0-chromium.35) |
-| 26.1.2 | 25 | Fabric, NeoForge | [0.1.0-chromium.35](https://github.com/Gaigen/pocket-slate/releases/tag/v0.1.0-chromium.35-mc26.1.2) |
+| Minecraft | Java | Loaders | Download | Source |
+| --- | --- | --- | --- | --- |
+| 1.20.1 | 17 | Fabric, Forge | [0.1.0-chromium.35](https://github.com/Gaigen/pocket-slate/releases/tag/v0.1.0-chromium.35-mc1.20.1) | [mc/1.20.1](https://github.com/Gaigen/pocket-slate/tree/mc/1.20.1) |
+| 1.21.1 | 21 | Fabric, NeoForge | [0.1.0-chromium.35](https://github.com/Gaigen/pocket-slate/releases/tag/v0.1.0-chromium.35) | [main](https://github.com/Gaigen/pocket-slate/tree/main) |
+| 26.1.2 | 25 | Fabric, NeoForge | [0.1.0-chromium.35](https://github.com/Gaigen/pocket-slate/releases/tag/v0.1.0-chromium.35-mc26.1.2) | [mc/26.1.2](https://github.com/Gaigen/pocket-slate/tree/mc/26.1.2) |
 
 Choose the build for your Minecraft version and loader. Fabric also requires Fabric API.
 
@@ -38,7 +38,7 @@ Configure each Signal Receiver from **Remote**. Receivers support toggle, pulse,
 
 ## Build
 
-The commands below build the 1.21.1 source on `main` with Java 21. For a port, check out its release tag and follow that tag's build instructions. By default, the build resolves the matching library JAR from a sibling checkout named `inlay-web`. Run the following in the indicated repositories.
+The commands below build the 1.21.1 source on `main` with Java 21. For a port, use the matching source branch and the build instructions in its README. By default, the build resolves the matching library JAR from a sibling checkout named `inlay-web`. Run the following in the indicated repositories.
 
 ```powershell
 # In inlay-web

@@ -5119,7 +5119,7 @@ html #phone-home-lab .phl-game-status:not(:empty) {
   window.addEventListener("phone-held", ({ detail }) => {
     delete root.dataset.appFrame;
     syncOrientation(detail.landscape);
-    showHeldDisplay(true);
+    showHeldDisplay(!detail.interactive, detail.interactive);
     acknowledgeLayout("held.ready", detail.layoutId);
     syncCameraLayout();
     pollNative();
