@@ -92,15 +92,15 @@ abstract class PhoneHandRendererMixin {
 
         float sway = Mth.sin(Mth.sqrt(swingProgress) * Mth.PI);
         var game = Minecraft.getInstance();
-        boolean panel = game.screen instanceof PhoneAppView screen && screen.drawsHeldPanel();
+        boolean interacting = game.screen instanceof PhoneAppView screen && screen.heldPointer() != null;
         float scale = landscape ? 0.76f : 0.61f;
-        if (panel) {
+        if (interacting) {
             float max = landscape ? 1.48f : 1.32f;
             scale *= Math.clamp(840f / Math.max(1, game.getWindow().getHeight()), 1.12f, max);
         }
         pose.pushPose();
         float height = landscape ? -0.255f : -0.286f;
-        if (panel) height += landscape ? 0.10f : 0.13f;
+        if (interacting) height += landscape ? 0.10f : 0.13f;
         pose.translate(0, height - 0.60 * equipProgress + 0.10 * sway, -0.94 - 0.17 * sway);
         pose.mulPose(Axis.XP.rotationDegrees(8 + 14 * sway));
         if (landscape) {

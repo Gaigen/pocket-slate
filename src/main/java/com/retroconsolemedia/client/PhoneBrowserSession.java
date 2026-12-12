@@ -92,7 +92,9 @@ final class PhoneBrowserSession {
                 boolean showBrowser = renderHeld && hand != null && hand != expandedHand
                         && registry.displayOwner(minecraft, stack) == null
                         && (panelPointer == null || !panelPointer.matches(stack));
-                handset.tick(hand, stack, showBrowser);
+                boolean interactive = minecraft.screen instanceof PhoneBrowserScreen browser
+                        && browser.hasHeldPointer() && browser.uses(handset.surface);
+                handset.tick(hand, stack, showBrowser, interactive);
             }
         }
 
@@ -199,7 +201,7 @@ final class PhoneBrowserSession {
     private void showBrowser(Minecraft minecraft, PendingOpen request, PhoneBrowserScreen home) {
         pending = null;
         var handset = request.handset;
-        handset.updateHeld(null);
+        handset.updateHeld(null, false);
         var orientation = home.orientation();
         registry.open(minecraft, new PhoneAppContext(home, orientation, preferences::theme,
                 new PhoneAppChrome(orientation, preferences, handset::drawAppFrame), request.hand));
@@ -388,7 +390,7 @@ final class PhoneBrowserSession {
             return surface != null && surface.failed();
         }
 
-        void tick(InteractionHand hand, ItemStack held, boolean showInHand) {
+        void tick(InteractionHand hand, ItemStack held, boolean showInHand, boolean interactive) {
             heldIn = hand;
             if (hand != null) {
                 if (id == null) id = PhoneItem.handsetId(held);
@@ -401,10 +403,10 @@ final class PhoneBrowserSession {
             }
             if (preparingOpen()) return;
             if (surface != null && !ready()) surface.updateTexture();
-            updateHeld(hand != null && showInHand ? orientation(held) : null);
+            updateHeld(hand != null && showInHand ? orientation(held) : null, interactive);
         }
 
-        void updateHeld(PhoneOrientation orientation) {
+        void updateHeld(PhoneOrientation orientation, boolean interactive) {
             if (!ready() || heldOrientation == orientation) return;
             heldOrientation = orientation;
             heldLayoutReady = false;
@@ -417,6 +419,7 @@ final class PhoneBrowserSession {
             var layout = new JsonObject();
             layout.addProperty("layoutId", id);
             layout.addProperty("landscape", orientation == PhoneOrientation.LANDSCAPE);
+            layout.addProperty("interactive", interactive);
             surface.sendLocalEvent("phone-held", layout);
         }
 

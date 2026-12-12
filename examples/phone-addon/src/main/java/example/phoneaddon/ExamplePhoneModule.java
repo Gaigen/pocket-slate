@@ -1,6 +1,7 @@
 package example.phoneaddon;
 
 import com.retroconsolemedia.api.client.PhoneApp;
+import com.retroconsolemedia.api.client.PhoneAppCanvas;
 import com.retroconsolemedia.api.client.PhoneAppContext;
 import com.retroconsolemedia.api.client.PhoneAppRegistrar;
 import com.retroconsolemedia.api.client.PhoneAppView;
@@ -51,19 +52,26 @@ public final class ExamplePhoneModule implements PhoneModule {
 
     private static final class ClockScreen extends Screen implements PhoneAppView, PhoneAppView.Glass {
         private final PhoneAppContext context;
+        private final Pointer pointer;
+        private final PhoneAppCanvas canvas;
         private Bounds glass;
 
         private ClockScreen(PhoneAppContext context) {
             super(APP_TITLE);
             this.context = context;
+            pointer = context.handheld() && context.home() instanceof PhoneAppView view ? view.heldPointer() : null;
+            canvas = pointer == null ? null : new PhoneAppCanvas();
         }
 
         @Override
         protected void init() {
-            if (context.window() != null) {
+            boolean wide = context.orientation() == PhoneOrientation.LANDSCAPE;
+            if (pointer != null) {
+                glass = new Bounds(0, 0, wide ? 258 : 150, wide ? 143 : 250);
+                pointer.reset();
+            } else if (context.window() != null) {
                 glass = context.window().glass(width, height);
             } else {
-                boolean wide = context.orientation() == PhoneOrientation.LANDSCAPE;
                 int panelWidth = Math.min(width - 16, wide ? 258 : 150);
                 int panelHeight = Math.min(height - 16, wide ? 143 : 250);
                 glass = new Bounds((width - panelWidth) / 2, (height - panelHeight) / 2, panelWidth, panelHeight);
@@ -88,10 +96,32 @@ public final class ExamplePhoneModule implements PhoneModule {
         }
 
         @Override
+        public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+            if (pointer == null) {
+                super.render(graphics, mouseX, mouseY, delta);
+                return;
+            }
+            var point = pointer.point(mouseX, mouseY, width, height);
+            int panelX = point == null ? -1 : (int) Math.floor(point.x() * glass.width());
+            int panelY = point == null ? -1 : (int) Math.floor(point.y() * glass.height());
+            canvas.render(minecraft, graphics, glass.width(), glass.height(), target -> {
+                super.render(target, panelX, panelY, delta);
+            });
+        }
+
+        @Override
         public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+            if (pointer != null) {
+                drawClock(graphics);
+                return;
+            }
             var window = context.window();
             if (window == null) super.renderBackground(graphics, mouseX, mouseY, delta);
             else if (!window.drawLauncher(graphics, width, height)) window.draw(graphics, width, height);
+            drawClock(graphics);
+        }
+
+        private void drawClock(GuiGraphics graphics) {
 
             var theme = context.theme();
             var surface = theme.content();
@@ -141,17 +171,48 @@ public final class ExamplePhoneModule implements PhoneModule {
 
         @Override
         public boolean mouseClicked(double x, double y, int button) {
+            if (pointer != null) {
+                var point = pointer.point(x, y, width, height);
+                if (button != 0 || point == null || !point.inside()) return false;
+                x = point.x() * glass.width();
+                y = point.y() * glass.height();
+                if (x >= 6 && x < 24 && y >= 6 && y < 24) {
+                    onClose();
+                    return true;
+                }
+            }
             double center = glass.x() + glass.width() / 2.0;
             if (button == 0 && y >= glass.bottom() - 10 && y < glass.bottom() && Math.abs(x - center) < 23) {
                 onClose();
                 return true;
             }
-            return super.mouseClicked(x, y, button);
+            return pointer == null && super.mouseClicked(x, y, button);
         }
 
         @Override public boolean isPauseScreen() { return false; }
         @Override public InteractionHand sharedHand() { return context.hand(); }
-        @Override public Bounds sharedGlass() { return glass; }
+        @Override public Bounds sharedGlass() { return pointer == null ? glass : null; }
+        @Override public boolean hidesHandsAndHud() { return pointer == null; }
+        @Override public Pointer heldPointer() { return pointer; }
+        @Override public boolean drawsHeldPanel() { return pointer != null; }
+        @Override public ResourceLocation heldPanelTexture() { return canvas == null ? null : canvas.texture(); }
+
+        @Override
+        public void tick() {
+            if (pointer != null && (minecraft.player == null || !minecraft.player.isAlive()
+                    || !pointer.matches(minecraft.player.getMainHandItem()))) {
+                minecraft.setScreen(null);
+            }
+        }
+
+        @Override
+        public void removed() {
+            if (pointer != null) {
+                pointer.reset();
+                canvas.close(minecraft);
+            }
+            super.removed();
+        }
 
         @Override
         public void onClose() {
