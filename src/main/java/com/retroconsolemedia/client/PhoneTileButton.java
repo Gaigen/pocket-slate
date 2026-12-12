@@ -151,7 +151,7 @@ final class PhoneTileButton extends AbstractButton {
             int textWidth = width - size - 7;
             float center = x + size + 4 + textWidth / 2f;
             renderFittedText(graphics, font, course.label(), center, y + height / 2 - 9, textWidth, 1f, 0.72f, colour);
-            renderFittedText(graphics, font, content.details().getFirst(), center,
+            renderFittedText(graphics, font, content.details().get(0), center,
                     y + height / 2 + 2, textWidth, 0.86f, 0.72f, colour);
         }
     }

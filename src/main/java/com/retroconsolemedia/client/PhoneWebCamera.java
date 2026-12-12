@@ -30,7 +30,7 @@ final class PhoneWebCamera {
     private static final AtomicInteger NEXT_TEXTURE = new AtomicInteger();
     static final int MAX_PHOTO_EDGE = 2048;
     private static ShaderInstance shader;
-    private final ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(
+    private final ResourceLocation texture = new ResourceLocation(
             RetroConsoleMedia.MOD_ID, "viewfinder/" + NEXT_TEXTURE.incrementAndGet());
     private TextureTarget feed;
     private boolean registered;
@@ -113,12 +113,13 @@ final class PhoneWebCamera {
             float v0 = (source.viewHeight - cropHeight) * .5f / source.height;
             float u1 = (source.viewWidth + cropWidth) * .5f / source.width;
             float v1 = (source.viewHeight + cropHeight) * .5f / source.height;
-            var quad = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-            quad.addVertex(-1, -1, 0).setUv(u0, v0);
-            quad.addVertex(1, -1, 0).setUv(u1, v0);
-            quad.addVertex(1, 1, 0).setUv(u1, v1);
-            quad.addVertex(-1, 1, 0).setUv(u0, v1);
-            BufferUploader.drawWithShader(quad.buildOrThrow());
+            var quad = Tesselator.getInstance().getBuilder();
+            quad.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+            quad.vertex(-1, -1, 0).uv(u0, v0).endVertex();
+            quad.vertex(1, -1, 0).uv(u1, v0).endVertex();
+            quad.vertex(1, 1, 0).uv(u1, v1).endVertex();
+            quad.vertex(-1, 1, 0).uv(u0, v1).endVertex();
+            BufferUploader.drawWithShader(quad.end());
             hasFrame = true;
             renderedFrames++;
 

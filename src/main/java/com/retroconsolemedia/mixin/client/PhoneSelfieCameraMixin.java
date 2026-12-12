@@ -10,10 +10,10 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 @Mixin(Camera.class)
 abstract class PhoneSelfieCameraMixin {
-    @ModifyArg(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;getMaxZoom(F)F"))
-    private float retroconsoleMedia$phoneSelfieDistance(float distance) {
+    @ModifyArg(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;getMaxZoom(D)D"))
+    private double retroconsoleMedia$phoneSelfieDistance(double distance) {
         boolean selfie = PhoneSelfieRender.activeTarget() != null
                 || Minecraft.getInstance().screen instanceof PhoneOverlayScreen phone && phone.phoneSelfie();
-        return selfie ? distance * .46f : distance;
+        return selfie ? distance * .46 : distance;
     }
 }

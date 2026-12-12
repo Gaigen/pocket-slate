@@ -132,8 +132,8 @@ final class PhoneApps {
     }
 
     private static void add(Map<ResourceLocation, PhoneApp> apps, String name, Function<PhoneAppContext, Screen> open) {
-        var id = ResourceLocation.fromNamespaceAndPath(RetroConsoleMedia.MOD_ID, name);
-        var icon = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "textures/gui/apps/" + name + ".png");
+        var id = new ResourceLocation(RetroConsoleMedia.MOD_ID, name);
+        var icon = new ResourceLocation(id.getNamespace(), "textures/gui/apps/" + name + ".png");
         apps.put(id, new PhoneApp(id, PhoneAppScreen.text("app." + name), icon, open));
     }
 }

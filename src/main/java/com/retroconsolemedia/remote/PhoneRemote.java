@@ -5,14 +5,13 @@ import com.retroconsolemedia.RetroConsoleMedia;
 import com.retroconsolemedia.ServerPhonePackets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import com.retroconsolemedia.network.PhoneCodec;
+import com.retroconsolemedia.network.PhonePayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -21,7 +20,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -44,7 +42,7 @@ public final class PhoneRemote {
     private PhoneRemote() {}
 
     public static SignalReceiverBlock createReceiverBlock() {
-        receiverBlock = new SignalReceiverBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_BLOCK));
+        receiverBlock = new SignalReceiverBlock(BlockBehaviour.Properties.copy(Blocks.COPPER_BLOCK));
         return receiverBlock;
     }
 
@@ -109,7 +107,7 @@ public final class PhoneRemote {
 
     public static List<Link> links(ItemStack phone) {
         if (!isPhone(phone)) return List.of();
-        var tag = phone.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getList(LINKS_KEY, Tag.TAG_COMPOUND);
+        var tag = phone.getTag() == null ? new ListTag() : phone.getTag().getList(LINKS_KEY, Tag.TAG_COMPOUND);
         var links = new ArrayList<Link>();
         for (int i = 0; i < Math.min(tag.size(), MAX_LINKS); i++) {
             var entry = tag.getCompound(i);
@@ -130,7 +128,7 @@ public final class PhoneRemote {
             entry.putLong("Pos", link.pos().asLong());
             entries.add(entry);
         }
-        CustomData.update(DataComponents.CUSTOM_DATA, phone, tag -> tag.put(LINKS_KEY, entries));
+        phone.getOrCreateTag().put(LINKS_KEY, entries);
     }
 
     public static void handle(ServerPlayer player, Command command) {
@@ -206,7 +204,7 @@ public final class PhoneRemote {
     }
 
     private static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(RetroConsoleMedia.MOD_ID, path);
+        return new ResourceLocation(RetroConsoleMedia.MOD_ID, path);
     }
 
     public enum Mode { TOGGLE, PULSE, PROXIMITY }
@@ -228,9 +226,9 @@ public final class PhoneRemote {
         }
     }
 
-    public record Command(InteractionHand hand, UUID id, Action action) implements CustomPacketPayload {
+    public record Command(InteractionHand hand, UUID id, Action action) implements PhonePayload {
         public static final Type<Command> TYPE = new Type<>(PhoneRemote.id("receiver_command"));
-        public static final StreamCodec<FriendlyByteBuf, Command> CODEC = StreamCodec.ofMember(Command::write, Command::new);
+        public static final PhoneCodec<Command> CODEC = PhoneCodec.of(Command::write, Command::new);
 
         private Command(FriendlyByteBuf buffer) {
             this(buffer.readEnum(InteractionHand.class), buffer.readUUID(), buffer.readEnum(Action.class));
@@ -248,9 +246,9 @@ public final class PhoneRemote {
         }
     }
 
-    public record Snapshot(List<Entry> entries) implements CustomPacketPayload {
+    public record Snapshot(List<Entry> entries) implements PhonePayload {
         public static final Type<Snapshot> TYPE = new Type<>(PhoneRemote.id("receiver_snapshot"));
-        public static final StreamCodec<FriendlyByteBuf, Snapshot> CODEC = StreamCodec.ofMember(Snapshot::write, Snapshot::new);
+        public static final PhoneCodec<Snapshot> CODEC = PhoneCodec.of(Snapshot::write, Snapshot::new);
 
         private Snapshot(FriendlyByteBuf buffer) {
             this(buffer.readList(Entry::new));

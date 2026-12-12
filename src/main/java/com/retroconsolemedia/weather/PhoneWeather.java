@@ -4,8 +4,8 @@ import com.retroconsolemedia.PhoneItem;
 import com.retroconsolemedia.RetroConsoleMedia;
 import com.retroconsolemedia.ServerPhonePackets;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import com.retroconsolemedia.network.PhoneCodec;
+import com.retroconsolemedia.network.PhonePayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.GameRules;
@@ -16,7 +16,6 @@ public final class PhoneWeather {
     public static void tick(MinecraftServer server, ServerPhonePackets packets) {
         if (server.getTickCount() % 20 != 0) return;
         var data = server.getWorldData().overworldData();
-        var ticks = server.tickRateManager();
         boolean cycling = server.getGameRules().getBoolean(GameRules.RULE_WEATHER_CYCLE);
         for (var player : server.getPlayerList().getPlayers()) {
             if (!packets.canSend(player, Cycle.TYPE)) continue;
@@ -25,16 +24,16 @@ public final class PhoneWeather {
 
             packets.send(player, new Cycle(player.level().dimension().location(),
                     data.getClearWeatherTime(), data.getRainTime(), data.getThunderTime(),
-                    data.isRaining(), data.isThundering(), cycling, ticks.isFrozen(), ticks.tickrate()));
+                    data.isRaining(), data.isThundering(), cycling, false, 20.0f));
         }
     }
 
     public record Cycle(ResourceLocation dimension, int clearTicks, int rainTicks, int thunderTicks,
                         boolean raining, boolean thundering, boolean cycling, boolean frozen,
-                        float tickRate) implements CustomPacketPayload {
+                        float tickRate) implements PhonePayload {
         public static final Type<Cycle> TYPE = new Type<>(
-                ResourceLocation.fromNamespaceAndPath(RetroConsoleMedia.MOD_ID, "weather_cycle"));
-        public static final StreamCodec<FriendlyByteBuf, Cycle> CODEC = StreamCodec.ofMember(Cycle::write, Cycle::new);
+                new ResourceLocation(RetroConsoleMedia.MOD_ID, "weather_cycle"));
+        public static final PhoneCodec<Cycle> CODEC = PhoneCodec.of(Cycle::write, Cycle::new);
 
         private Cycle(FriendlyByteBuf buffer) {
             this(buffer.readResourceLocation(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),

@@ -91,8 +91,8 @@ final class PhoneRemoteScreen extends PhoneListScreen {
         }
 
         @Override
-        public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-            super.renderBackground(graphics, mouseX, mouseY, delta);
+        public void renderBackground(GuiGraphics graphics) {
+            super.renderBackground(graphics);
             var device = device();
             if (device == null) return;
             int center = panelX + panelWidth / 2;

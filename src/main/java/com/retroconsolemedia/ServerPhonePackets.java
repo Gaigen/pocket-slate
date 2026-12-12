@@ -1,10 +1,10 @@
 package com.retroconsolemedia;
 
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import com.retroconsolemedia.network.PhonePayload;
 import net.minecraft.server.level.ServerPlayer;
 
 public interface ServerPhonePackets {
-    boolean canSend(ServerPlayer player, CustomPacketPayload.Type<?> type);
+    boolean canSend(ServerPlayer player, PhonePayload.Type<?> type);
 
-    void send(ServerPlayer player, CustomPacketPayload payload);
+    void send(ServerPlayer player, PhonePayload payload);
 }

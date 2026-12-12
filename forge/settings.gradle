@@ -1,0 +1,9 @@
+pluginManagement {
+    repositories {
+        maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
+        gradlePluginPortal()
+        maven { url = 'https://maven.minecraftforge.net/' }
+    }
+}
+
+rootProject.name = 'pocket-slate-forge'

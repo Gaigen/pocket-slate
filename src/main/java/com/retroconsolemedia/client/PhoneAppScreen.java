@@ -96,7 +96,7 @@ abstract class PhoneAppScreen extends PhonePanelScreen {
         field.setBordered(false);
         field.setMaxLength(limit);
         field.setValue(value);
-        field.setHint(label.copy().withColor(palette().mutedText()));
+        field.setHint(label.copy().withStyle(style -> style.withColor(palette().mutedText())));
         return addRenderableWidget(field);
     }
 
@@ -146,8 +146,8 @@ abstract class PhoneAppScreen extends PhonePanelScreen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        super.renderBackground(graphics, mouseX, mouseY, delta);
+    public void renderBackground(GuiGraphics graphics) {
+        super.renderBackground(graphics);
         graphics.drawString(font, fit(title, contentWidth() - (headerHasAction ? 82 : 25)), left() + 21, panelY + 17, palette().text(), false);
         graphics.fill(left(), panelY + 34, left() + contentWidth(), panelY + 35, palette().subdued());
         if (status != null) {

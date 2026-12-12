@@ -1,8 +1,8 @@
 package com.retroconsolemedia;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import com.retroconsolemedia.network.PhoneCodec;
+import com.retroconsolemedia.network.PhonePayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -70,8 +70,8 @@ public final class PhoneSharing {
         return stack.getItem() instanceof PhoneItem;
     }
 
-    private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> id(String key) {
-        return new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(RetroConsoleMedia.MOD_ID, key));
+    private static <T extends PhonePayload> PhonePayload.Type<T> id(String key) {
+        return new PhonePayload.Type<>(new ResourceLocation(RetroConsoleMedia.MOD_ID, key));
     }
 
     private static final class Budget {
@@ -94,33 +94,33 @@ public final class PhoneSharing {
         }
     }
 
-    public record Audience() implements CustomPacketPayload {
+    public record Audience() implements PhonePayload {
         public static final Type<Audience> TYPE = id("phone_audience");
-        public static final StreamCodec<FriendlyByteBuf, Audience> CODEC = StreamCodec.unit(new Audience());
+        public static final PhoneCodec<Audience> CODEC = PhoneCodec.unit(new Audience());
         @Override public Type<Audience> type() { return TYPE; }
     }
 
-    public record Upload(InteractionHand hand, UUID handset, byte[] image) implements CustomPacketPayload {
+    public record Upload(InteractionHand hand, UUID handset, byte[] image) implements PhonePayload {
         public static final Type<Upload> TYPE = id("phone_frame_upload");
-        public static final StreamCodec<FriendlyByteBuf, Upload> CODEC = StreamCodec.ofMember(Upload::write, Upload::new);
+        public static final PhoneCodec<Upload> CODEC = PhoneCodec.of(Upload::write, Upload::new);
 
         private Upload(FriendlyByteBuf in) { this(in.readEnum(InteractionHand.class), in.readUUID(), in.readByteArray(MAX_BYTES)); }
         private void write(FriendlyByteBuf out) { out.writeEnum(hand).writeUUID(handset).writeByteArray(image); }
         @Override public Type<Upload> type() { return TYPE; }
     }
 
-    public record Display(UUID player, UUID handset, byte[] image) implements CustomPacketPayload {
+    public record Display(UUID player, UUID handset, byte[] image) implements PhonePayload {
         public static final Type<Display> TYPE = id("phone_frame_display");
-        public static final StreamCodec<FriendlyByteBuf, Display> CODEC = StreamCodec.ofMember(Display::write, Display::new);
+        public static final PhoneCodec<Display> CODEC = PhoneCodec.of(Display::write, Display::new);
 
         private Display(FriendlyByteBuf in) { this(in.readUUID(), in.readUUID(), in.readByteArray(MAX_BYTES)); }
         private void write(FriendlyByteBuf out) { out.writeUUID(player).writeUUID(handset).writeByteArray(image); }
         @Override public Type<Display> type() { return TYPE; }
     }
 
-    public record Note(InteractionHand hand, UUID handset, int pitch) implements CustomPacketPayload {
+    public record Note(InteractionHand hand, UUID handset, int pitch) implements PhonePayload {
         public static final Type<Note> TYPE = id("phone_piano_note");
-        public static final StreamCodec<FriendlyByteBuf, Note> CODEC = StreamCodec.ofMember(Note::write, Note::new);
+        public static final PhoneCodec<Note> CODEC = PhoneCodec.of(Note::write, Note::new);
 
         private Note(FriendlyByteBuf in) { this(in.readEnum(InteractionHand.class), in.readUUID(), in.readUnsignedByte()); }
         private void write(FriendlyByteBuf out) { out.writeEnum(hand).writeUUID(handset).writeByte(pitch); }

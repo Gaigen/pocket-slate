@@ -15,7 +15,7 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import com.retroconsolemedia.network.PhonePayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -42,8 +42,8 @@ public final class PhoneScreenShareClient {
     private static final long INTERVAL = 125_000_000L;
     private static final int MAX_DISPLAYS = 32;
     private static final LinkedHashMap<Key, Incoming> DISPLAYS = new LinkedHashMap<>(16, .75f, true);
-    private static Consumer<CustomPacketPayload> send = ignored -> {};
-    private static Predicate<CustomPacketPayload.Type<?>> supported = ignored -> false;
+    private static Consumer<PhonePayload> send = ignored -> {};
+    private static Predicate<PhonePayload.Type<?>> supported = ignored -> false;
     private static TextureTarget portraitTarget;
     private static TextureTarget landscapeTarget;
     private static long audienceUntil;
@@ -55,7 +55,7 @@ public final class PhoneScreenShareClient {
 
     private PhoneScreenShareClient() {}
 
-    public static void setNetwork(Predicate<CustomPacketPayload.Type<?>> canSend, Consumer<CustomPacketPayload> sender) {
+    public static void setNetwork(Predicate<PhonePayload.Type<?>> canSend, Consumer<PhonePayload> sender) {
         supported = canSend;
         send = sender;
     }
@@ -155,7 +155,9 @@ public final class PhoneScreenShareClient {
         RenderSystem.enableDepthTest();
         RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0, width, height, 0, 1000, 21000),
                 VertexSorting.ORTHOGRAPHIC_Z);
-        modelView.pushMatrix().translation(0, 0, -11000);
+        modelView.pushPose();
+        modelView.setIdentity();
+        modelView.translate(0, 0, -11000);
         RenderSystem.applyModelViewMatrix();
         game.gameRenderer.lightTexture().turnOnLightLayer();
         try {
@@ -166,7 +168,7 @@ public final class PhoneScreenShareClient {
             buffers.endBatch();
         } finally {
             game.gameRenderer.lightTexture().turnOffLightLayer();
-            modelView.popMatrix();
+            modelView.popPose();
             RenderSystem.applyModelViewMatrix();
             RenderSystem.setProjectionMatrix(savedProjection, savedSorting);
             RenderSystem.setShader(() -> savedShader);
@@ -211,7 +213,9 @@ public final class PhoneScreenShareClient {
         var display = DISPLAYS.get(key);
         if (display == null) {
             if (DISPLAYS.size() >= MAX_DISPLAYS) {
-                var oldest = DISPLAYS.pollFirstEntry();
+                var entries = DISPLAYS.entrySet().iterator();
+                var oldest = entries.next();
+                entries.remove();
                 oldest.getValue().close(game);
             }
             display = new Incoming();

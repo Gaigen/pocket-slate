@@ -48,8 +48,14 @@ abstract class PhonePanelScreen extends Screen implements PhoneSharedScreen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        super.renderBackground(graphics, mouseX, mouseY, delta);
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        renderBackground(graphics);
+        super.render(graphics, mouseX, mouseY, delta);
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics graphics) {
+        super.renderBackground(graphics);
         var frame = new PhoneAppWindow.Bounds(panelX, panelY, panelWidth, panelHeight);
         paintCase(graphics, frame);
         paintDisplay(graphics);

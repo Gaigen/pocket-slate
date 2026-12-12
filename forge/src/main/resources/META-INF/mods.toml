@@ -1,0 +1,31 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="retroconsole_media"
+version="${version}"
+displayName="Pocket Slate"
+description="A customizable Minecraft phone with built-in apps, widgets, and support for add-ons."
+logoFile="pocket-slate-icon.png"
+logoBlur=false
+authors="Gaigen"
+
+[[dependencies.retroconsole_media]]
+modId="forge"
+mandatory=true
+versionRange="[47.4.0,48)"
+side="BOTH"
+
+[[dependencies.retroconsole_media]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.20.2)"
+side="BOTH"
+
+[[dependencies.retroconsole_media]]
+modId="retroconsole_web"
+mandatory=false
+versionRange="[0.1.0-probe.11,)"
+ordering="AFTER"
+side="CLIENT"

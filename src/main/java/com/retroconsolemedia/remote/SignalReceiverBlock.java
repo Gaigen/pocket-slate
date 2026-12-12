@@ -1,6 +1,5 @@
 package com.retroconsolemedia.remote;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -20,7 +19,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 public final class SignalReceiverBlock extends BaseEntityBlock {
-    private static final MapCodec<SignalReceiverBlock> CODEC = simpleCodec(SignalReceiverBlock::new);
 
     public SignalReceiverBlock(Properties properties) {
         super(properties);
@@ -28,12 +26,7 @@ public final class SignalReceiverBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected MapCodec<SignalReceiverBlock> codec() {
-        return CODEC;
-    }
-
-    @Override
-    protected RenderShape getRenderShape(BlockState state) {
+    public RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
     }
 
@@ -43,12 +36,12 @@ public final class SignalReceiverBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected boolean isSignalSource(BlockState state) {
+    public boolean isSignalSource(BlockState state) {
         return true;
     }
 
     @Override
-    protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+    public int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return state.getValue(BlockStateProperties.POWERED) ? 15 : 0;
     }
 

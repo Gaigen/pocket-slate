@@ -94,8 +94,8 @@ public final class PhoneScreen extends PhonePanelScreen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        super.renderBackground(graphics, mouseX, mouseY, delta);
+    public void renderBackground(GuiGraphics graphics) {
+        super.renderBackground(graphics);
         if (pageCount > 1) {
             graphics.drawCenteredString(font, (activePage + 1) + " / " + pageCount, width / 2,
                     panelY + panelHeight - 49, theme().home().mutedText());

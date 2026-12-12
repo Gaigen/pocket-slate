@@ -154,8 +154,8 @@ final class PhoneNotesScreen extends PhoneListScreen {
         }
 
         @Override
-        public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-            super.renderBackground(graphics, mouseX, mouseY, delta);
+        public void renderBackground(GuiGraphics graphics) {
+            super.renderBackground(graphics);
             String title = fit(Component.literal(note.title()), (int) (contentWidth() / 1.38f));
             var pose = graphics.pose();
             pose.pushPose();
@@ -168,7 +168,7 @@ final class PhoneNotesScreen extends PhoneListScreen {
             if (linked != null) {
                 int guideY = top() + 46;
                 if (journal.isTracking(linked)) {
-                    var route = PhoneNavigation.toward(linked, minecraft, delta);
+                    var route = PhoneNavigation.toward(linked, minecraft, minecraft.getFrameTime());
                     PhoneCompass.render(graphics, left() + 4, guideY, 17, route, theme().display().text());
                     var label = route.arrived() ? route.label() : text("notes.active_route", route.label());
                     graphics.drawString(font, fit(label, contentWidth() - 30),

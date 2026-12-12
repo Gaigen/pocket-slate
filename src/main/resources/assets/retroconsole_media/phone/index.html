@@ -1602,9 +1602,9 @@ html #phone-home-lab .phl-game-status:not(:empty) {
 
   #phone-home-lab[data-orientation="landscape"] .phl-calculator-page { padding-bottom: 25px; }
   #phone-home-lab[data-orientation="landscape"] .phl-calculator-page header { margin-bottom: 5px; padding-bottom: 0; }
-  #phone-home-lab[data-orientation="landscape"] .phl-calculator { grid-template: auto / minmax(0, 1fr) minmax(161px, 1.6fr); }
-  #phone-home-lab[data-orientation="landscape"] .phl-calc-keys { gap: 4px; }
-  #phone-home-lab[data-orientation="landscape"] .phl-calc-keys button { min-height: 34px; }
+  #phone-home-lab[data-orientation="landscape"] .phl-calculator { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(161px, 1.6fr); }
+  #phone-home-lab[data-orientation="landscape"] .phl-calc-keys { grid-template-rows: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  #phone-home-lab[data-orientation="landscape"] .phl-calc-keys button { min-height: 0; }
   #phone-home-lab[data-orientation="landscape"] .phl-home[data-editing="true"] .phl-app .phl-icon { width: 20px; height: 20px; }
   #phone-home-lab[data-orientation="landscape"] .phl-edit-bar button { min-height: 36px; }
 
@@ -5119,7 +5119,7 @@ html #phone-home-lab .phl-game-status:not(:empty) {
   window.addEventListener("phone-held", ({ detail }) => {
     delete root.dataset.appFrame;
     syncOrientation(detail.landscape);
-    showHeldDisplay(true);
+    showHeldDisplay(!detail.interactive, detail.interactive);
     acknowledgeLayout("held.ready", detail.layoutId);
     syncCameraLayout();
     pollNative();

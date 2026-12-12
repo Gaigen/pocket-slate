@@ -4,9 +4,8 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Camera;
-import net.minecraft.client.DeltaTracker;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 
 /** Renders the handheld front view without moving the player's gameplay camera. */
@@ -34,7 +33,7 @@ public final class PhoneSelfieRender {
         return RenderSystem.isOnRenderThread() ? activeTarget : null;
     }
 
-    public static void render(Minecraft game, DeltaTracker tracker) {
+    public static void render(Minecraft game, float partialTick, long frameTime) {
         if (session == null || !session.wantsHeldSelfie(game)) return;
         long now = System.nanoTime();
         if (now < nextFrame) return;
@@ -55,12 +54,13 @@ public final class PhoneSelfieRender {
             buffer.bindWrite(true);
             activeTarget = buffer;
 
-            camera.setup(game.level, game.player, true, true, tracker.getGameTimeDeltaPartialTick(true));
-            var rotation = new Matrix4f().rotation(camera.rotation().conjugate(new Quaternionf()));
+            camera.setup(game.level, game.player, true, true, partialTick);
+            var rotation = new PoseStack();
+            rotation.mulPose(camera.rotation().conjugate(new Quaternionf()));
             var projection = renderer.getProjectionMatrix(game.options.fov().get());
             renderer.resetProjectionMatrix(projection);
-            game.levelRenderer.prepareCullFrustum(camera.getPosition(), rotation, projection);
-            game.levelRenderer.renderLevel(tracker, false, camera, renderer, renderer.lightTexture(), rotation, projection);
+            game.levelRenderer.prepareCullFrustum(rotation, camera.getPosition(), projection);
+            game.levelRenderer.renderLevel(rotation, partialTick, frameTime, false, camera, renderer, renderer.lightTexture(), projection);
         } finally {
             activeTarget = null;
             main.bindWrite(true);

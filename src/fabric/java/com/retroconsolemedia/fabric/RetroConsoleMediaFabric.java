@@ -10,11 +10,12 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import com.retroconsolemedia.network.PhonePackets;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import com.retroconsolemedia.network.PhonePayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -27,7 +28,7 @@ public final class RetroConsoleMediaFabric implements ModInitializer {
         var receiverItem = Registry.register(BuiltInRegistries.ITEM, PhoneRemote.RECEIVER_ID, PhoneRemote.createReceiverItem());
         Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, PhoneRemote.RECEIVER_ID, PhoneRemote.createReceiverType());
         var phone = Registry.register(BuiltInRegistries.ITEM,
-                ResourceLocation.fromNamespaceAndPath(RetroConsoleMedia.MOD_ID, "phone"),
+                new ResourceLocation(RetroConsoleMedia.MOD_ID, "phone"),
                 new PhoneItem(new Item.Properties().stacksTo(1)));
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(contents -> contents.accept(phone));
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.REDSTONE_BLOCKS).register(contents -> contents.accept(receiverItem));
@@ -41,28 +42,30 @@ public final class RetroConsoleMediaFabric implements ModInitializer {
 
         var packets = new ServerPhonePackets() {
             @Override
-            public boolean canSend(ServerPlayer player, CustomPacketPayload.Type<?> type) {
-                return ServerPlayNetworking.canSend(player, type);
+            public boolean canSend(ServerPlayer player, PhonePayload.Type<?> type) {
+                return ServerPlayNetworking.canSend(player, type.id());
             }
 
             @Override
-            public void send(ServerPlayer player, CustomPacketPayload payload) {
-                ServerPlayNetworking.send(player, payload);
+            public void send(ServerPlayer player, PhonePayload payload) {
+                var buffer = PacketByteBufs.create();
+                PhonePackets.encode(payload, buffer);
+                ServerPlayNetworking.send(player, payload.type().id(), buffer);
             }
         };
         PhoneRemote.setNetwork(packets);
-        PayloadTypeRegistry.playS2C().register(PhoneSharing.Audience.TYPE, PhoneSharing.Audience.CODEC);
-        PayloadTypeRegistry.playS2C().register(PhoneSharing.Display.TYPE, PhoneSharing.Display.CODEC);
-        PayloadTypeRegistry.playC2S().register(PhoneSharing.Upload.TYPE, PhoneSharing.Upload.CODEC);
-        PayloadTypeRegistry.playC2S().register(PhoneSharing.Note.TYPE, PhoneSharing.Note.CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(PhoneSharing.Upload.TYPE,
-                (payload, context) -> PhoneSharing.frame(context.player(), payload, packets));
-        ServerPlayNetworking.registerGlobalReceiver(PhoneSharing.Note.TYPE,
-                (payload, context) -> PhoneSharing.note(context.player(), payload));
-        PayloadTypeRegistry.playS2C().register(PhoneWeather.Cycle.TYPE, PhoneWeather.Cycle.CODEC);
-        PayloadTypeRegistry.playS2C().register(PhoneRemote.Snapshot.TYPE, PhoneRemote.Snapshot.CODEC);
-        PayloadTypeRegistry.playC2S().register(PhoneRemote.Command.TYPE, PhoneRemote.Command.CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(PhoneRemote.Command.TYPE, (command, context) -> PhoneRemote.handle(context.player(), command));
+        ServerPlayNetworking.registerGlobalReceiver(PhoneSharing.Upload.TYPE.id(), (server, player, handler, buffer, responseSender) -> {
+            var payload = PhoneSharing.Upload.CODEC.decode(buffer);
+            server.execute(() -> PhoneSharing.frame(player, payload, packets));
+        });
+        ServerPlayNetworking.registerGlobalReceiver(PhoneSharing.Note.TYPE.id(), (server, player, handler, buffer, responseSender) -> {
+            var payload = PhoneSharing.Note.CODEC.decode(buffer);
+            server.execute(() -> PhoneSharing.note(player, payload));
+        });
+        ServerPlayNetworking.registerGlobalReceiver(PhoneRemote.Command.TYPE.id(), (server, player, handler, buffer, responseSender) -> {
+            var payload = PhoneRemote.Command.CODEC.decode(buffer);
+            server.execute(() -> PhoneRemote.handle(player, payload));
+        });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             PhoneWeather.tick(server, packets);
             PhoneRemote.tick(server);

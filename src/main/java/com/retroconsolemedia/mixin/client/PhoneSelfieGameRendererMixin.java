@@ -3,7 +3,6 @@ package com.retroconsolemedia.mixin.client;
 import com.retroconsolemedia.client.PhoneSelfieRender;
 import com.retroconsolemedia.client.PhoneScreenShareClient;
 import com.retroconsolemedia.client.RetroConsoleMediaClient;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import org.spongepowered.asm.mixin.Final;
@@ -18,9 +17,9 @@ abstract class PhoneSelfieGameRendererMixin {
     @Shadow @Final private Minecraft minecraft;
 
     @Inject(method = "render", at = @At("TAIL"))
-    private void retroconsoleMedia$renderHeldSelfie(DeltaTracker tracker, boolean renderLevel, CallbackInfo info) {
+    private void retroconsoleMedia$renderHeldSelfie(float partialTick, long frameTime, boolean renderLevel, CallbackInfo info) {
         if (renderLevel) {
-            PhoneSelfieRender.render(minecraft, tracker);
+            PhoneSelfieRender.render(minecraft, partialTick, frameTime);
             PhoneScreenShareClient.capture(minecraft);
             RetroConsoleMediaClient.renderHeldApps(minecraft);
         }

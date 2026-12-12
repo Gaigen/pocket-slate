@@ -76,7 +76,7 @@ final class PhoneHomeScreen extends PhonePanelScreen {
         int drawerX = panelX + 12 + PhoneHomeLayout.DOCK_SLOTS * dockWidth;
         var drawer = new PhoneTileButton(this, drawerX, dockY() + 2, dockWidth, 32,
                 Component.translatable("screen.retroconsole_media.home.all"),
-                ResourceLocation.fromNamespaceAndPath(RetroConsoleMedia.MOD_ID, "textures/gui/phone/apps.png"),
+                new ResourceLocation(RetroConsoleMedia.MOD_ID, "textures/gui/phone/apps.png"),
                 () -> minecraft.setScreen(new PhoneScreen(this, apps, widgets, -1)));
         drawer.active = !editing;
         addRenderableWidget(drawer);
@@ -172,8 +172,8 @@ final class PhoneHomeScreen extends PhonePanelScreen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        super.renderBackground(graphics, mouseX, mouseY, delta);
+    public void renderBackground(GuiGraphics graphics) {
+        super.renderBackground(graphics);
         Component header = editing
                 ? Component.translatable("screen.retroconsole_media.home.edit")
                 : PhoneTile.clockTime();
@@ -204,7 +204,7 @@ final class PhoneHomeScreen extends PhonePanelScreen {
         IconButton(int x, int y, int size, String label, String icon, Runnable action) {
             super(x, y, size, size, Component.translatable("screen.retroconsole_media." + label),
                     button -> action.run(), DEFAULT_NARRATION);
-            texture = ResourceLocation.fromNamespaceAndPath(RetroConsoleMedia.MOD_ID, "textures/gui/phone/" + icon + ".png");
+            texture = new ResourceLocation(RetroConsoleMedia.MOD_ID, "textures/gui/phone/" + icon + ".png");
             setTooltip(Tooltip.create(getMessage()));
         }
 

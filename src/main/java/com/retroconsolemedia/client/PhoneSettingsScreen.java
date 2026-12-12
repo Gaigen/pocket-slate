@@ -72,8 +72,8 @@ final class PhoneSettingsScreen extends PhoneAppScreen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        super.renderBackground(graphics, mouseX, mouseY, delta);
+    public void renderBackground(GuiGraphics graphics) {
+        super.renderBackground(graphics);
         int y = top() + 111;
         int height = bottom() - y + 8;
         if (section == Section.WALLPAPERS && height >= 23) {

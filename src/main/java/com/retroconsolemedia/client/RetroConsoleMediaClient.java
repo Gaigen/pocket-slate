@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 public final class RetroConsoleMediaClient {
-    public static final ResourceLocation VIEWFINDER_SHADER = ResourceLocation.fromNamespaceAndPath(RetroConsoleMedia.MOD_ID, "phone_viewfinder");
+    public static final ResourceLocation VIEWFINDER_SHADER = new ResourceLocation(RetroConsoleMedia.MOD_ID, "phone_viewfinder");
     public static final KeyMapping HELD_POINTER = new KeyMapping("key.retroconsole_media.held_pointer",
             GLFW.GLFW_KEY_G, "key.categories.retroconsole_media");
     private static RetroConsoleMediaClient active;

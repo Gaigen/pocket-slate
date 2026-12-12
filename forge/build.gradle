@@ -1,0 +1,102 @@
+plugins {
+    id 'java-library'
+    id 'net.minecraftforge.gradle' version '6.0.54'
+    id 'org.spongepowered.mixin' version '0.7-SNAPSHOT'
+}
+
+def sharedProperties = new Properties()
+file('../gradle.properties').withInputStream { sharedProperties.load(it) }
+def minecraftVersion = sharedProperties.getProperty('minecraft_version')
+version = sharedProperties.getProperty('mod_version')
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.minecraftforge.net/' }
+}
+
+jarJar.enable()
+
+dependencies {
+    compileOnly 'io.github.llamalad7:mixinextras-common:0.4.1'
+    jarJar('io.github.llamalad7:mixinextras-forge:[0.4.1,0.5)') {
+        jarJar.pin(it, '0.4.1')
+    }
+    minecraft "net.minecraftforge:forge:${minecraftVersion}-47.4.0"
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('processResources') {
+    inputs.property 'version', project.version
+    filesMatching('META-INF/mods.toml') {
+        expand version: project.version
+    }
+}
+
+base.archivesName = 'pocket-slate'
+sourceSets.main {
+    java.srcDir '../src/main/java'
+    resources.srcDir '../src/main/resources'
+    resources.exclude 'fabric.mod.json'
+}
+
+def webVersion = sharedProperties.getProperty('web_version')
+def defaultWebJar = file("../../inlay-web/forge/build/libs/inlay-web-${webVersion}+${minecraftVersion}-forge.jar")
+def webJar = providers.gradleProperty('webJar').map { file(it) }.orElse(defaultWebJar).map {
+    if (!it.isFile()) {
+        throw new GradleException("Missing Forge Inlay Web JAR at ${it}. Build inlay-web with -p forge jar or pass -PwebJar.")
+    }
+    it
+}
+dependencies {
+    compileOnly files(webJar)
+}
+
+def withBrowser = !providers.gradleProperty('withoutBrowser').isPresent()
+def clientDir = file(withBrowser ? 'runs/client' : 'runs/client-native')
+if (withBrowser) {
+    def stageClientMods = tasks.register('stageClientMods', Copy) {
+        from webJar
+        into new File(clientDir, 'mods')
+    }
+    tasks.matching { it.name == 'runClient' }.configureEach { dependsOn stageClientMods }
+}
+
+minecraft {
+    mappings channel: 'official', version: minecraftVersion
+    runs {
+        client {
+            workingDirectory clientDir
+            mods { retroconsole_media { source sourceSets.main } }
+        }
+        server {
+            workingDirectory file('runs/server')
+            mods { retroconsole_media { source sourceSets.main } }
+            args '--nogui'
+        }
+    }
+}
+
+mixin {
+    add sourceSets.main, 'retroconsole_media.refmap.json'
+    config 'retroconsole_media.mixins.json'
+}
+
+reobf {
+    jarJar {}
+}
+
+tasks.named('jarJar', Jar) {
+    finalizedBy 'reobfJarJar'
+    archiveFileName = "pocket-slate-${version}+${minecraftVersion}-forge.jar"
+    manifest.attributes('MixinConfigs': 'retroconsole_media.mixins.json')
+}
+
+tasks.named('jar', Jar) {
+    archiveClassifier = "slim"
+    manifest.attributes('MixinConfigs': 'retroconsole_media.mixins.json')
+}

@@ -26,8 +26,8 @@ final class PhonePhotoScreen extends PhoneAppScreen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        super.renderBackground(graphics, mouseX, mouseY, delta);
+    public void renderBackground(GuiGraphics graphics) {
+        super.renderBackground(graphics);
         int available = bottom() - top() - 23;
         int center = panelX + panelWidth / 2;
         var preview = photos.preview(minecraft, photo);

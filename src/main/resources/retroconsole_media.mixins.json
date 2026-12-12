@@ -2,7 +2,8 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.retroconsolemedia.mixin.client",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "retroconsole_media.refmap.json",
   "client": [
     "PhoneHandRendererMixin",
     "PhonePlayerModelMixin",

@@ -26,7 +26,7 @@ import java.util.UUID;
 import java.util.stream.Stream;
 
 public final class PhoneHeldDisplay {
-    private static final ResourceLocation WHITE = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation WHITE = new ResourceLocation(
             RetroConsoleMedia.MOD_ID, "textures/gui/phone/display_pixel.png");
     // Match the glass in phone_body.json, with a small inset and a positive depth offset.
     static final int GLASS_WIDTH = 98;
@@ -256,7 +256,7 @@ public final class PhoneHeldDisplay {
         }
 
         int contentWidth = width - 2 * inset;
-        float titleScale = Math.clamp((float) contentWidth / Math.max(1, font.width(note.title())), 0.87f, 1.25f);
+        float titleScale = net.minecraft.util.Mth.clamp((float) contentWidth / Math.max(1, font.width(note.title())), 0.87f, 1.25f);
         text(font, pose, buffers, note.title(), inset, 31, contentWidth, titleScale, display().text(), false);
         int y = 52;
         int maxRows = Math.max(1, (height - y - 5) / 11);
@@ -308,9 +308,9 @@ public final class PhoneHeldDisplay {
         int textLeft = wide ? 80 : 6;
         int textWidth = width - textLeft - (wide ? 9 : 6);
         int textX = textLeft + textWidth / 2;
-        var navigation = PhoneNavigation.toward(point, game, game.getTimer().getGameTimeDeltaPartialTick(false));
+        var navigation = PhoneNavigation.toward(point, game, game.getFrameTime());
         renderCompass(pose, buffers, graphicX, graphicY, wide ? 54 : 66, navigation);
-        float titleScale = Math.clamp((float) textWidth / Math.max(1, game.font.width(point.title())), 0.88f, 1.15f);
+        float titleScale = net.minecraft.util.Mth.clamp((float) textWidth / Math.max(1, game.font.width(point.title())), 0.88f, 1.15f);
         centered(game.font, pose, buffers, point.title(), textX, wide ? height / 2 - 16 : 10,
                 textWidth, titleScale, display().text());
         centered(game.font, pose, buffers, navigation.label().getString(), textX, wide ? height / 2 + 5 : height - 38,
@@ -430,8 +430,9 @@ public final class PhoneHeldDisplay {
     }
 
     private static void vertex(VertexConsumer out, PoseStack.Pose pose, float x, float y, float u, float v, int colour) {
-        out.addVertex(pose, x, y, 0).setColor(colour).setUv(u, v)
-                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, 0, 0, 1);
+        out.vertex(pose.pose(), x, y, 0).color(colour).uv(u, v)
+                .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT)
+                .normal(pose.normal(), 0, 0, 1).endVertex();
     }
 
     private enum Page {

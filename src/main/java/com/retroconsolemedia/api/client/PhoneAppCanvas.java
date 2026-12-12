@@ -19,7 +19,7 @@ public final class PhoneAppCanvas {
     private static final int SCALE = 2;
     private static final AtomicInteger NEXT_TEXTURE = new AtomicInteger();
 
-    private final ResourceLocation texture = ResourceLocation.fromNamespaceAndPath("retroconsole_media", "app_canvas/" + NEXT_TEXTURE.incrementAndGet());
+    private final ResourceLocation texture = new ResourceLocation("retroconsole_media", "app_canvas/" + NEXT_TEXTURE.incrementAndGet());
     private TextureTarget target;
 
     public ResourceLocation texture() {
@@ -43,7 +43,9 @@ public final class PhoneAppCanvas {
             target.bindWrite(true);
             RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0, width, height, 0, 1000, 21000),
                     VertexSorting.ORTHOGRAPHIC_Z);
-            modelView.pushMatrix().translation(0, 0, -11000);
+            modelView.pushPose();
+            modelView.setIdentity();
+            modelView.translate(0, 0, -11000);
             RenderSystem.applyModelViewMatrix();
             try {
                 var graphics = new CanvasGraphics(game, outer, width, height);
@@ -51,7 +53,7 @@ public final class PhoneAppCanvas {
                 graphics.flush();
                 sealAlpha();
             } finally {
-                modelView.popMatrix();
+                modelView.popPose();
                 RenderSystem.applyModelViewMatrix();
             }
         } finally {

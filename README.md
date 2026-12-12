@@ -1,12 +1,12 @@
 # Pocket Slate
 
-A handheld phone for Minecraft 1.21.1 on Fabric and NeoForge. Open apps in the full handset view or use them in your hands while you play.
+A handheld phone for Minecraft 1.20.1 on Fabric and Forge. Open apps in the full handset view or use them in your hands while you play.
 
 Customize the home screen with themes, wallpapers, app shortcuts and resizable widgets. Built-in apps include Notes, Waypoints, Timer, Camera, Gallery, Drawing, Activity, Piano, Weather, Remote, and Calculator. Other mods can add apps and widgets through the [Pocket Slate Add-on API](docs/addon-api.md).
 
 ## Install
 
-Use **Minecraft 1.21.1** and **Java 21**. Fabric also requires **Fabric API**.
+Use **Minecraft 1.20.1** and **Java 17**. Fabric also requires **Fabric API**.
 
 - **Client** · Install Pocket Slate for your loader. Add Inlay Web for the full phone interface. On Windows x64, Inlay Web `0.1.0-probe.24` offers a one-time **Download Chromium** button when you open the phone. The client downloads the runtime from the [Inlay Web runtime repository](https://github.com/Gaigen/inlay-web-runtime/releases) and verifies its SHA-256. Pocket Slate can also open a basic Minecraft interface on its own.
 - **Dedicated server** · Install Pocket Slate for weather forecasts, signal receivers and multiplayer screen sharing. Remote controls act on receivers in loaded chunks. Nearby players can hear piano notes and see screens that the current app shares.
@@ -30,31 +30,31 @@ Configure each Signal Receiver from **Remote**. Receivers support toggle, pulse,
 
 ## Build
 
-Use Java 21. By default, the build resolves the matching library JAR from a sibling checkout named `inlay-web`. Run the following in the indicated repositories.
+Use Java 17. By default, the build resolves the matching library JAR from a sibling checkout named `inlay-web`. Run the following in the indicated repositories.
 
 ```powershell
 # In inlay-web
 .\gradlew.bat remapJar
-.\gradlew.bat -p neoforge jar
+.\gradlew.bat -p forge jar
 
 # In pocket-slate
 .\gradlew.bat remapJar
-.\gradlew.bat -p neoforge jar
+.\gradlew.bat -p forge build
 ```
 
-On Linux and macOS, use `./gradlew`. Fabric JARs are written to `build/libs/` and NeoForge JARs to `neoforge/build/libs/`. To use another library build, pass `-PwebJar=<absolute path to the matching JAR>`.
+On Linux and macOS, use `./gradlew`. Fabric JARs are written to `build/libs/` and Forge JARs to `forge/build/libs/`. To use another library build, pass `-PwebJar=<absolute path to the matching JAR>`.
 
-Use `runClient` in the relevant Gradle project to start a development client. The NeoForge run stages Inlay Web in `neoforge/runs/client/mods/`. Fabric Loom puts it on the development runtime classpath.
+Use `runClient` in the relevant Gradle project to start a development client. The Forge run stages Inlay Web in `forge/runs/client/mods/`. Fabric Loom puts it on the development runtime classpath.
 
 ## Add-on example
 
 See the [Add-on API v1](docs/addon-api.md) for compatibility and the [add-on roadmap](docs/addon-roadmap.md) for planned projects.
 
-The [World Clock example](examples/phone-addon/README.md) runs on **Fabric and NeoForge**. It registers an app with portrait and landscape layouts and a live home-screen widget. The widget shows in-game time and opens the app when clicked. The app reads the active theme and uses the launcher's handset frame.
+The [World Clock example](examples/phone-addon/README.md) runs on **Fabric and Forge**. It registers an app with portrait and landscape layouts and a live home-screen widget. The widget shows in-game time and opens the app when clicked. The app reads the active theme and uses the launcher's handset frame.
 
 - [Shared app and widget code](examples/phone-addon/src/main/java/example/phoneaddon/ExamplePhoneModule.java)
 - [Fabric entrypoint](examples/phone-addon/src/main/resources/fabric.mod.json)
-- [NeoForge entrypoint](examples/phone-addon/neoforge/src/main/java/example/phoneaddon/neoforge/ExamplePhoneAddon.java)
+- [Forge entrypoint](examples/phone-addon/forge/src/main/java/example/phoneaddon/forge/ExamplePhoneAddon.java)
 - [Public client API](src/main/java/com/retroconsolemedia/api/client)
 
 The Fabric manifest declares the module entrypoint.
@@ -67,7 +67,7 @@ The Fabric manifest declares the module entrypoint.
 }
 ```
 
-On NeoForge, register the same module on your client mod bus.
+On Forge, register the same module on your client mod bus.
 
 ```java
 modBus.addListener((RegisterPhoneModulesEvent event) ->
@@ -79,7 +79,7 @@ Build the phone for your loader, then run one of these commands from the reposit
 
 ```powershell
 .\gradlew.bat -p examples/phone-addon remapJar
-.\gradlew.bat -p examples/phone-addon/neoforge jar
+.\gradlew.bat -p examples/phone-addon/forge jar
 ```
 
 Install the example JAR on the client alongside Pocket Slate and Inlay Web. Open **All Apps** and look for **World Clock**. To add its widget, edit the home screen and select an empty slot.

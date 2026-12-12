@@ -238,7 +238,7 @@ final class PhonePreferences {
         ResourceLocation texture(PhoneOrientation orientation) {
             String type = name().toLowerCase(Locale.ROOT);
             String layout = orientation == PhoneOrientation.LANDSCAPE ? "wide" : "tall";
-            return ResourceLocation.fromNamespaceAndPath(RetroConsoleMedia.MOD_ID,
+            return new ResourceLocation(RetroConsoleMedia.MOD_ID,
                     "textures/gui/wallpapers/" + type + "_" + layout + ".png");
         }
     }

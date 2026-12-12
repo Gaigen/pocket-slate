@@ -15,6 +15,9 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import com.retroconsolemedia.network.PhonePackets;
+import com.retroconsolemedia.network.PhonePayload;
 import net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.loader.api.FabricLoader;
@@ -40,16 +43,34 @@ public final class RetroConsoleMediaFabricClient implements ClientModInitializer
         UseItemCallback.EVENT.register(client::use);
         CoreShaderRegistrationCallback.EVENT.register(context -> context.register(
                 RetroConsoleMediaClient.VIEWFINDER_SHADER, DefaultVertexFormat.POSITION_TEX, RetroConsoleMediaClient::setViewfinderShader));
-        PhoneRemoteClient.setNetwork(() -> ClientPlayNetworking.canSend(PhoneRemote.Command.TYPE), ClientPlayNetworking::send);
-        ClientPlayNetworking.registerGlobalReceiver(PhoneRemote.Snapshot.TYPE, (payload, context) -> PhoneRemoteClient.receive(payload));
-        ClientPlayNetworking.registerGlobalReceiver(PhoneWeather.Cycle.TYPE, (payload, context) -> PhoneWeatherClient.receive(payload));
-        PhoneScreenShareClient.setNetwork(ClientPlayNetworking::canSend, ClientPlayNetworking::send);
-        ClientPlayNetworking.registerGlobalReceiver(PhoneSharing.Audience.TYPE, (payload, context) -> PhoneScreenShareClient.audience());
-        ClientPlayNetworking.registerGlobalReceiver(PhoneSharing.Display.TYPE, (payload, context) -> PhoneScreenShareClient.receive(payload));
+        PhoneRemoteClient.setNetwork(() -> ClientPlayNetworking.canSend(PhoneRemote.Command.TYPE.id()), RetroConsoleMediaFabricClient::send);
+        ClientPlayNetworking.registerGlobalReceiver(PhoneRemote.Snapshot.TYPE.id(), (game, handler, buffer, responseSender) -> {
+            var payload = PhoneRemote.Snapshot.CODEC.decode(buffer);
+            game.execute(() -> PhoneRemoteClient.receive(payload));
+        });
+        ClientPlayNetworking.registerGlobalReceiver(PhoneWeather.Cycle.TYPE.id(), (game, handler, buffer, responseSender) -> {
+            var payload = PhoneWeather.Cycle.CODEC.decode(buffer);
+            game.execute(() -> PhoneWeatherClient.receive(payload));
+        });
+        PhoneScreenShareClient.setNetwork(type -> ClientPlayNetworking.canSend(type.id()), RetroConsoleMediaFabricClient::send);
+        ClientPlayNetworking.registerGlobalReceiver(PhoneSharing.Audience.TYPE.id(), (game, handler, buffer, responseSender) -> {
+            var payload = PhoneSharing.Audience.CODEC.decode(buffer);
+            game.execute(() -> PhoneScreenShareClient.audience());
+        });
+        ClientPlayNetworking.registerGlobalReceiver(PhoneSharing.Display.TYPE.id(), (game, handler, buffer, responseSender) -> {
+            var payload = PhoneSharing.Display.CODEC.decode(buffer);
+            game.execute(() -> PhoneScreenShareClient.receive(payload));
+        });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> {
             PhoneScreenShareClient.disconnect();
             PhoneRemoteClient.disconnect();
             PhoneWeatherClient.disconnect();
         });
+    }
+
+    private static void send(PhonePayload payload) {
+        var buffer = PacketByteBufs.create();
+        PhonePackets.encode(payload, buffer);
+        ClientPlayNetworking.send(payload.type().id(), buffer);
     }
 }

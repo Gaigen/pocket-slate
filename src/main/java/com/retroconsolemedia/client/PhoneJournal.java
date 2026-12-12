@@ -37,7 +37,7 @@ final class PhoneJournal {
     boolean saveNote(Note note, boolean pin) {
         var notes = new ArrayList<>(notes());
         notes.removeIf(previous -> previous.id().equals(note.id()));
-        notes.addFirst(note);
+        notes.add(0, note);
         return save(new Data(notes, data.waypoints(), pin ? note.id() : data.pinnedNote(), data.pinnedWaypoints()));
     }
 
@@ -73,7 +73,7 @@ final class PhoneJournal {
     boolean saveWaypoint(Waypoint waypoint) {
         var waypoints = new ArrayList<>(data.waypoints());
         waypoints.removeIf(previous -> previous.id().equals(waypoint.id()));
-        waypoints.addFirst(waypoint);
+        waypoints.add(0, waypoint);
         return save(new Data(data.notes(), waypoints, data.pinnedNote(), data.pinnedWaypoints()));
     }
 

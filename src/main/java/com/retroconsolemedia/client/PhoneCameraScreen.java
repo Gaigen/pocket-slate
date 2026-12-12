@@ -87,7 +87,13 @@ public final class PhoneCameraScreen extends Screen implements PhoneOverlayScree
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        renderBackground(graphics);
+        super.render(graphics, mouseX, mouseY, delta);
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics graphics) {
         var palette = context.theme().display();
         int colour = palette.text();
         int ink = palette.background() & 0x00FFFFFF | 0xD9000000;

@@ -127,14 +127,14 @@ final class PhoneBrowserScreen extends Screen implements PhoneOverlayScreen, Pho
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+    public void renderBackground(GuiGraphics graphics) {
         if (!hasHeldPointer()) graphics.fill(0, 0, width, height, 0x58000000);
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         if (hasHeldPointer()) return;
-        renderBackground(graphics, mouseX, mouseY, delta);
+        renderBackground(graphics);
         if (layoutReady) {
             PhoneBrowserSession.fitLauncherRaster(surface, canvasWidth, canvasHeight);
             if (cameraShown()) camera.draw(graphics, canvasLeft, canvasTop, canvasWidth, canvasHeight);
@@ -249,13 +249,13 @@ final class PhoneBrowserScreen extends Screen implements PhoneOverlayScreen, Pho
     }
 
     @Override
-    public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
+    public boolean mouseScrolled(double x, double y, double vertical) {
         var point = point(x, y);
-        if (!point.inside() || horizontal == 0 && vertical == 0) return super.mouseScrolled(x, y, horizontal, vertical);
+        if (!point.inside() || vertical == 0) return super.mouseScrolled(x, y, vertical);
         var scroll = new JsonObject();
         scroll.addProperty("x", point.x());
         scroll.addProperty("y", point.y());
-        scroll.addProperty("dx", -horizontal * 48);
+        scroll.addProperty("dx", 0);
         scroll.addProperty("dy", -vertical * 48);
         surface.sendLocalEvent("phone-scroll", scroll);
         return true;

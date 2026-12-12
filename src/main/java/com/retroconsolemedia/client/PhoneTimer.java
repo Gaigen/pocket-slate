@@ -9,7 +9,7 @@ import net.minecraft.sounds.SoundEvents;
 import java.util.Locale;
 
 final class PhoneTimer {
-    private static final SystemToast.SystemToastId TOAST = new SystemToast.SystemToastId();
+    private static final SystemToast.SystemToastIds TOAST = SystemToast.SystemToastIds.PERIODIC_NOTIFICATION;
     private State state = State.IDLE;
     private long deadline;
     private long pausedTime;

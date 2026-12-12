@@ -11,8 +11,8 @@ final class PhoneWeatherScreen extends PhoneAppScreen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        super.renderBackground(graphics, mouseX, mouseY, delta);
+    public void renderBackground(GuiGraphics graphics) {
+        super.renderBackground(graphics);
         var report = PhoneWeatherClient.read(minecraft);
         boolean wide = orientation == PhoneOrientation.LANDSCAPE;
         int available = panelY + panelHeight - 14 - top();

@@ -64,7 +64,7 @@ abstract class PhoneListScreen extends PhoneAppScreen {
     }
 
     private boolean turn(int delta) {
-        int next = Math.clamp(page + delta, 0, pageCount - 1);
+        int next = net.minecraft.util.Mth.clamp(page + delta, 0, pageCount - 1);
         if (page == next) return false;
         page = next;
         rebuildWidgets();
@@ -72,13 +72,13 @@ abstract class PhoneListScreen extends PhoneAppScreen {
     }
 
     @Override
-    public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
-        return vertical != 0 && turn(vertical > 0 ? -1 : 1) || super.mouseScrolled(x, y, horizontal, vertical);
+    public boolean mouseScrolled(double x, double y, double vertical) {
+        return vertical != 0 && turn(vertical > 0 ? -1 : 1) || super.mouseScrolled(x, y, vertical);
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        super.renderBackground(graphics, mouseX, mouseY, delta);
+    public void renderBackground(GuiGraphics graphics) {
+        super.renderBackground(graphics);
         if (empty) {
             graphics.drawWordWrap(font, text(emptyMessage()), left() + 5, rowsTop() + 8, contentWidth() - 10, palette().mutedText());
         }

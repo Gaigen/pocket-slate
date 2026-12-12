@@ -14,7 +14,7 @@ final class PhoneCompass {
     private PhoneCompass() {}
 
     private static ResourceLocation texture(String name) {
-        return ResourceLocation.fromNamespaceAndPath(RetroConsoleMedia.MOD_ID, "textures/gui/phone/" + name + ".png");
+        return new ResourceLocation(RetroConsoleMedia.MOD_ID, "textures/gui/phone/" + name + ".png");
     }
 
     static void render(GuiGraphics graphics, int x, int y, int size, PhoneNavigation navigation, int tint) {

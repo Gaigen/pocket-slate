@@ -147,7 +147,7 @@ final class PhoneWebApps {
                 if (screen == null || !screen.cameraShown() || game.player == null) yield false;
                 double x = request.get("x").getAsDouble(), y = request.get("y").getAsDouble();
                 if (!Double.isFinite(x) || !Double.isFinite(y)) yield false;
-                game.player.turn(Math.clamp(x, -180, 180), Math.clamp(screen.aimsSelfie() ? -y : y, -180, 180));
+                game.player.turn(net.minecraft.util.Mth.clamp(x, -180, 180), net.minecraft.util.Mth.clamp(screen.aimsSelfie() ? -y : y, -180, 180));
                 yield true;
             }
             case "camera.discard" -> {
@@ -247,7 +247,7 @@ final class PhoneWebApps {
         switch (timer.state()) {
             case PAUSED -> timer.resume();
             case RUNNING -> timer.pause();
-            case IDLE, DONE -> timer.start(Math.clamp(request.get("duration").getAsInt(), 1, 5999));
+            case IDLE, DONE -> timer.start(net.minecraft.util.Mth.clamp(request.get("duration").getAsInt(), 1, 5999));
         }
         PhoneHeldDisplay.showTimer();
         return timerState();

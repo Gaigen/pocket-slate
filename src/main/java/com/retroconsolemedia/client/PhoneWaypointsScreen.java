@@ -91,8 +91,8 @@ final class PhoneWaypointsScreen extends PhoneListScreen {
         }
 
         @Override
-        public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-            super.renderBackground(graphics, mouseX, mouseY, delta);
+        public void renderBackground(GuiGraphics graphics) {
+            super.renderBackground(graphics);
             int center = panelX + panelWidth / 2;
             int y = top();
             shape(graphics, left(), y, contentWidth(), 108, palette().card());
@@ -100,7 +100,7 @@ final class PhoneWaypointsScreen extends PhoneListScreen {
             centered(graphics, point.dimensionName(), center, y + 31, contentWidth() - 16, 1f, palette().mutedText());
             centered(graphics, point.coordinates(), center, y + 45, contentWidth() - 16, 1f, palette().text());
             graphics.fill(left() + 14, y + 59, left() + contentWidth() - 14, y + 60, palette().subdued());
-            var navigation = PhoneNavigation.toward(point, minecraft, delta);
+            var navigation = PhoneNavigation.toward(point, minecraft, minecraft.getFrameTime());
             PhoneCompass.render(graphics, center - 32, y + 64, 29, navigation, theme().display().text());
             centered(graphics, navigation.label(), center + 22, y + 74, contentWidth() - 62, 1.13f, theme().primary().fill());
             String key = journal.isTracking(point) ? "waypoints.tracking" : "waypoints.preview";
@@ -149,8 +149,8 @@ final class PhoneWaypointsScreen extends PhoneListScreen {
         }
 
         @Override
-        public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-            super.renderBackground(graphics, mouseX, mouseY, delta);
+        public void renderBackground(GuiGraphics graphics) {
+            super.renderBackground(graphics);
             int center = panelX + panelWidth / 2;
             shape(graphics, left(), top() + 30, contentWidth(), 38, palette().card());
             centered(graphics, point.dimensionName(), center, top() + 38, contentWidth() - 14, 1f, palette().mutedText());

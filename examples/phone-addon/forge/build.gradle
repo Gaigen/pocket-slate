@@ -1,0 +1,48 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '6.0.54'
+}
+
+version = '0.1.2'
+base.archivesName = 'phone-addon-example'
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+sourceSets.main {
+    java.srcDir '../src/main/java'
+    resources.srcDir '../src/main/resources'
+    resources.exclude 'fabric.mod.json'
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.minecraftforge.net' }
+}
+
+def phoneProperties = new Properties()
+file('../../../gradle.properties').withInputStream { phoneProperties.load(it) }
+def phoneVersion = phoneProperties.getProperty('mod_version')
+def defaultPhoneJar = file("../../../forge/build/libs/pocket-slate-${phoneVersion}+1.20.1-forge.jar")
+def phoneJar = providers.gradleProperty('phoneJar').map { file(it) }.orElse(defaultPhoneJar).map {
+    if (!it.isFile()) {
+        throw new GradleException("Missing Forge phone JAR at ${it}. Build Pocket Slate with -p forge build or pass -PphoneJar.")
+    }
+    it
+}
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.20.1-47.4.0'
+    compileOnly files(phoneJar)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('jar', Jar) {
+    finalizedBy 'reobfJar'
+    archiveFileName = "phone-addon-example-${version}+1.20.1-forge.jar"
+}

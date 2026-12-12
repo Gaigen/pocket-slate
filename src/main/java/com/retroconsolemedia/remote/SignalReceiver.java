@@ -2,7 +2,6 @@ package com.retroconsolemedia.remote;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -99,8 +98,8 @@ final class SignalReceiver extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider lookups) {
-        super.saveAdditional(tag, lookups);
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
         tag.putUUID("ReceiverId", id);
         if (owner != null) tag.putUUID("Owner", owner);
         tag.putString("Mode", mode.name());
@@ -108,8 +107,8 @@ final class SignalReceiver extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider lookups) {
-        super.loadAdditional(tag, lookups);
+    public void load(CompoundTag tag) {
+        super.load(tag);
         if (tag.hasUUID("ReceiverId")) id = tag.getUUID("ReceiverId");
         owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
         mode = switch (tag.getString("Mode")) {

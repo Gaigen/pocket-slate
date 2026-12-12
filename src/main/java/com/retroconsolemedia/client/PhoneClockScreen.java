@@ -102,8 +102,8 @@ final class PhoneClockScreen extends PhoneAppScreen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        super.renderBackground(graphics, mouseX, mouseY, delta);
+    public void renderBackground(GuiGraphics graphics) {
+        super.renderBackground(graphics);
         int center = panelX + panelWidth / 2;
         int half = (contentWidth() - 6) / 2;
         timeCard(graphics, left(), half, text("clock.local_label"), PhoneTile.clockTime());

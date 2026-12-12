@@ -56,7 +56,7 @@ final class PhonePhotos {
     }
 
     Photo latest() {
-        return photos.isEmpty() ? null : photos.getFirst();
+        return photos.isEmpty() ? null : photos.get(0);
     }
 
     Photo find(UUID id) {
@@ -110,7 +110,7 @@ final class PhonePhotos {
         CompletableFuture.supplyAsync(() -> saveCapture(frame, capture.framing()), Util.ioPool()).whenComplete((photo, error) ->
                 minecraft.execute(() -> {
                     if (error != null) PhoneApps.LOGGER.warn("Could not save a phone photo", error);
-                    if (photo != null) photos.addFirst(photo);
+                    if (photo != null) photos.add(0, photo);
                     if (minecraft.screen == capture.screen() && minecraft.level == capture.level()) {
                         capture.result().accept(photo);
                     }
@@ -129,7 +129,7 @@ final class PhonePhotos {
             int width = Math.max(1, Math.round(source.getWidth() * scale));
             int height = Math.max(1, Math.round(source.getHeight() * scale));
             var image = new NativeImage(width, height, false);
-            var id = ResourceLocation.fromNamespaceAndPath(RetroConsoleMedia.MOD_ID, "phone_photo/" + photo.id());
+            var id = new ResourceLocation(RetroConsoleMedia.MOD_ID, "phone_photo/" + photo.id());
             try {
                 source.resizeSubRectTo(0, 0, source.getWidth(), source.getHeight(), image);
                 minecraft.getTextureManager().register(id, new DynamicTexture(image));
@@ -144,7 +144,9 @@ final class PhonePhotos {
 
         previews.put(photo.id(), Optional.ofNullable(preview));
         if (previews.size() > CACHE_CAPACITY) {
-            var oldest = previews.pollFirstEntry();
+            var entries = previews.entrySet().iterator();
+            var oldest = entries.next();
+            entries.remove();
             oldest.getValue().ifPresent(value -> minecraft.getTextureManager().release(value.texture()));
         }
         return preview;
@@ -227,7 +229,7 @@ final class PhonePhotos {
     void registerImage(Photo photo) {
         photos.removeIf(previous -> previous.id().equals(photo.id()));
         invalidatePreview(photo.id());
-        photos.addFirst(photo);
+        photos.add(0, photo);
     }
 
     private void invalidatePreview(UUID id) {
