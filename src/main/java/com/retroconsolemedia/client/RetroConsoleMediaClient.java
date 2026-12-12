@@ -7,10 +7,9 @@ import com.retroconsolemedia.api.client.PhoneModule;
 import com.retroconsolemedia.api.client.PhoneOrientation;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -20,9 +19,8 @@ import java.util.List;
 import java.util.function.Supplier;
 
 public final class RetroConsoleMediaClient {
-    public static final ResourceLocation VIEWFINDER_SHADER = ResourceLocation.fromNamespaceAndPath(RetroConsoleMedia.MOD_ID, "phone_viewfinder");
     public static final KeyMapping HELD_POINTER = new KeyMapping("key.retroconsole_media.held_pointer",
-            GLFW.GLFW_KEY_G, "key.categories.retroconsole_media");
+            GLFW.GLFW_KEY_G, KeyMapping.Category.register(Identifier.fromNamespaceAndPath(RetroConsoleMedia.MOD_ID, "phone")));
     private static RetroConsoleMediaClient active;
 
     private final PhonePreferences preferences = new PhonePreferences();
@@ -46,10 +44,6 @@ public final class RetroConsoleMediaClient {
             PhoneSelfieRender.attach(browser);
         }
         active = this;
-    }
-
-    public static void setViewfinderShader(ShaderInstance shader) {
-        PhoneWebCamera.setShader(shader);
     }
 
     public static void captureWorld(Minecraft minecraft) {
@@ -85,20 +79,20 @@ public final class RetroConsoleMediaClient {
         }
     }
 
-    public InteractionResultHolder<ItemStack> use(Player player, Level level, InteractionHand hand) {
+    public InteractionResult use(Player player, Level level, InteractionHand hand) {
         var stack = player.getItemInHand(hand);
         if (!level.isClientSide() || player.isSpectator() || player.isShiftKeyDown()
                 || !(stack.getItem() instanceof PhoneItem)) {
-            return InteractionResultHolder.pass(stack);
+            return InteractionResult.PASS;
         }
         var orientation = PhoneItem.isLandscape(stack) ? PhoneOrientation.LANDSCAPE : PhoneOrientation.PORTRAIT;
         var home = new PhoneHomeScreen(orientation, preferences, registry.apps(), widgets, hand);
         if (browser != null) {
             browser.open(Minecraft.getInstance(), hand, home);
-            return InteractionResultHolder.consume(stack);
+            return InteractionResult.CONSUME;
         }
         registry.open(Minecraft.getInstance(), home.appContext(orientation));
-        return InteractionResultHolder.success(stack);
+        return InteractionResult.SUCCESS;
     }
 
     static boolean sharesDisplay(Minecraft minecraft, ItemStack handset) {

@@ -3,20 +3,21 @@ package com.retroconsolemedia.client;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.retroconsolemedia.RetroConsoleMedia;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManager;
-import org.lwjgl.opengl.GL11C;
+import net.minecraft.resources.Identifier;
+import java.util.OptionalInt;
+import java.util.stream.IntStream;
 
 import java.io.IOException;
 import java.util.Base64;
@@ -29,21 +30,31 @@ import java.util.concurrent.atomic.AtomicInteger;
 final class PhoneWebCamera {
     private static final AtomicInteger NEXT_TEXTURE = new AtomicInteger();
     static final int MAX_PHOTO_EDGE = 2048;
-    private static ShaderInstance shader;
-    private final ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(
+    private static final Identifier SHADER = Identifier.fromNamespaceAndPath(
+            RetroConsoleMedia.MOD_ID, "core/phone_viewfinder");
+    private static final RenderPipeline[] FILTERS = IntStream.range(0, 8)
+            .mapToObj(index -> RenderPipeline.builder()
+                    .withLocation(Identifier.fromNamespaceAndPath(RetroConsoleMedia.MOD_ID, "pipeline/phone_viewfinder_" + index))
+                    .withVertexShader(SHADER)
+                    .withFragmentShader(SHADER)
+                    .withShaderDefine("PHONE_FILTER", index)
+                    .withSampler("Sampler0")
+                    .withCull(false)
+                    .withVertexFormat(DefaultVertexFormat.POSITION_TEX, VertexFormat.Mode.QUADS)
+                    .build())
+            .toArray(RenderPipeline[]::new);
+    private final Identifier texture = Identifier.fromNamespaceAndPath(
             RetroConsoleMedia.MOD_ID, "viewfinder/" + NEXT_TEXTURE.incrementAndGet());
     private TextureTarget feed;
-    private boolean registered;
+    private ViewfinderTexture binding;
+    private GpuBuffer vertices;
+    private Crop cachedCrop;
     private boolean active;
     private boolean hasFrame;
     private Layout layout;
     private CompletableFuture<Shot> pending;
     private Shot shot;
     private long renderedFrames;
-
-    static void setShader(ShaderInstance program) {
-        shader = program;
-    }
 
     void select(boolean selected) {
         if (active == selected) return;
@@ -62,7 +73,7 @@ final class PhoneWebCamera {
         layout = next;
     }
 
-    ResourceLocation texture() {
+    Identifier texture() {
         return texture;
     }
 
@@ -85,68 +96,65 @@ final class PhoneWebCamera {
 
     void capture(Minecraft game, boolean held) {
         var current = layout;
-        if (!active || current == null || shader == null || game.level == null) return;
+        if (!active || current == null || game.level == null) return;
         boolean opened = game.screen instanceof PhoneBrowserScreen screen && screen.shows(this);
         boolean frontPass = PhoneSelfieRender.activeTarget() != null;
         if (held ? current.selfie() != frontPass : !opened) return;
         var source = game.getMainRenderTarget();
-        if (source.viewWidth <= 0 || source.viewHeight <= 0) return;
+        if (source.width <= 0 || source.height <= 0) return;
 
         float aspect = current.width() / current.height();
-        float cropWidth = Math.min(source.viewWidth, source.viewHeight * aspect) / current.zoom();
+        float cropWidth = Math.min(source.width, source.height * aspect) / current.zoom();
         float cropHeight = cropWidth / aspect;
         float scale = Math.min(1f, MAX_PHOTO_EDGE / Math.max(cropWidth, cropHeight));
         int width = Math.max(1, Math.round(cropWidth * scale));
         int height = Math.max(1, Math.round(cropHeight * scale));
-        var oldShader = RenderSystem.getShader();
-        int oldTexture = RenderSystem.getShaderTexture(0);
-        try {
-            resize(game, width, height);
-            feed.bindWrite(true);
-            RenderSystem.disableDepthTest();
-            RenderSystem.disableBlend();
-            RenderSystem.setShaderTexture(0, source.getColorTextureId());
-            RenderSystem.setShader(() -> shader);
-            shader.safeGetUniform("Filter").set(current.filter());
+        resize(game, width, height);
+        updateVertices(new Crop((source.width - cropWidth) * .5f / source.width,
+                (source.height - cropHeight) * .5f / source.height,
+                (source.width + cropWidth) * .5f / source.width,
+                (source.height + cropHeight) * .5f / source.height));
+        var indexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+        var sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
+        var index = indexBuffer.getBuffer(6);
+        try (var pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+                () -> "Pocket Slate viewfinder", feed.getColorTextureView(), OptionalInt.empty())) {
+            pass.setPipeline(FILTERS[current.filter()]);
+            pass.bindTexture("Sampler0", source.getColorTextureView(), sampler);
+            pass.setVertexBuffer(0, vertices);
+            pass.setIndexBuffer(index, indexBuffer.type());
+            pass.drawIndexed(0, 0, 6, 1);
+        }
+        hasFrame = true;
+        renderedFrames++;
+        if (pending != null && opened) finishShutter(game);
+    }
 
-            float u0 = (source.viewWidth - cropWidth) * .5f / source.width;
-            float v0 = (source.viewHeight - cropHeight) * .5f / source.height;
-            float u1 = (source.viewWidth + cropWidth) * .5f / source.width;
-            float v1 = (source.viewHeight + cropHeight) * .5f / source.height;
-            var quad = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-            quad.addVertex(-1, -1, 0).setUv(u0, v0);
-            quad.addVertex(1, -1, 0).setUv(u1, v0);
-            quad.addVertex(1, 1, 0).setUv(u1, v1);
-            quad.addVertex(-1, 1, 0).setUv(u0, v1);
-            BufferUploader.drawWithShader(quad.buildOrThrow());
-            hasFrame = true;
-            renderedFrames++;
-
-            if (pending != null && opened) finishShutter(game);
-        } finally {
-            source.bindWrite(true);
-            RenderSystem.setShaderTexture(0, oldTexture);
-            RenderSystem.setShader(() -> oldShader);
-            RenderSystem.enableDepthTest();
+    private void updateVertices(Crop crop) {
+        if (crop.equals(cachedCrop)) return;
+        var quad = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        quad.addVertex(-1, -1, 0).setUv(crop.u0(), crop.v0());
+        quad.addVertex(1, -1, 0).setUv(crop.u1(), crop.v0());
+        quad.addVertex(1, 1, 0).setUv(crop.u1(), crop.v1());
+        quad.addVertex(-1, 1, 0).setUv(crop.u0(), crop.v1());
+        try (var mesh = quad.buildOrThrow()) {
+            var next = RenderSystem.getDevice().createBuffer(() -> "Pocket Slate viewfinder crop",
+                    GpuBuffer.USAGE_VERTEX, mesh.vertexBuffer());
+            if (vertices != null) vertices.close();
+            vertices = next;
+            cachedCrop = crop;
         }
     }
 
     private void resize(Minecraft game, int width, int height) {
         if (feed == null) {
-            feed = new TextureTarget(width, height, false, Minecraft.ON_OSX);
+            feed = new TextureTarget(texture.toString(), width, height, false);
+            binding = new ViewfinderTexture();
+            binding.update(feed);
+            game.getTextureManager().register(texture, binding);
         } else if (feed.width != width || feed.height != height) {
-            feed.resize(width, height, Minecraft.ON_OSX);
-        } else {
-            return;
-        }
-        feed.setFilterMode(GL11C.GL_LINEAR);
-        if (!registered) {
-            game.getTextureManager().register(texture, new AbstractTexture() {
-                @Override public void load(ResourceManager resources) {}
-                @Override public int getId() { return feed.getColorTextureId(); }
-                @Override public void releaseId() {}
-            });
-            registered = true;
+            feed.resize(width, height);
+            binding.update(feed);
         }
     }
 
@@ -155,15 +163,14 @@ final class PhoneWebCamera {
         pending = null;
         if (request.isDone()) return;
         try {
-            var image = Screenshot.takeScreenshot(feed);
-            CompletableFuture.supplyAsync(() -> encode(image), Util.ioPool()).whenComplete((finished, failure) ->
-                    game.execute(() -> {
+            Screenshot.takeScreenshot(feed, image -> CompletableFuture.supplyAsync(() -> encode(image), Util.ioPool())
+                    .whenComplete((finished, failure) -> game.execute(() -> {
                         if (failure != null) request.completeExceptionally(failure);
                         else if (!request.isDone()) {
                             shot = finished;
                             request.complete(finished);
                         }
-                    }));
+                    })));
         } catch (RuntimeException error) {
             request.completeExceptionally(error);
         }
@@ -171,20 +178,29 @@ final class PhoneWebCamera {
 
     private static Shot encode(NativeImage frame) {
         try (frame) {
-            byte[] png = frame.asByteArray();
+            byte[] png = png(frame);
             float scale = Math.min(1f, 960f / Math.max(frame.getWidth(), frame.getHeight()));
             byte[] preview = png;
             if (scale < 1f) {
                 try (var resized = new NativeImage(Math.max(1, Math.round(frame.getWidth() * scale)),
                         Math.max(1, Math.round(frame.getHeight() * scale)), false)) {
                     frame.resizeSubRectTo(0, 0, frame.getWidth(), frame.getHeight(), resized);
-                    preview = resized.asByteArray();
+                    preview = png(resized);
                 }
             }
             return new Shot(UUID.randomUUID(), png, "data:image/png;base64," + Base64.getEncoder().encodeToString(preview));
         } catch (IOException error) {
             throw new IllegalStateException("Could not encode phone photo", error);
         }
+    }
+
+    private static byte[] png(NativeImage frame) throws IOException {
+        var image = new java.awt.image.BufferedImage(frame.getWidth(), frame.getHeight(),
+                java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        image.setRGB(0, 0, frame.getWidth(), frame.getHeight(), frame.getPixels(), 0, frame.getWidth());
+        var output = new java.io.ByteArrayOutputStream();
+        if (!javax.imageio.ImageIO.write(image, "png", output)) throw new IOException("No PNG writer");
+        return output.toByteArray();
     }
 
     Shot shot(UUID id) {
@@ -196,23 +212,44 @@ final class PhoneWebCamera {
         if (shot != null && shot.id().equals(id)) shot = null;
     }
 
-    void draw(GuiGraphics graphics, int left, int top, int width, int height) {
+    void draw(GuiGraphicsExtractor graphics, int left, int top, int width, int height) {
         var current = displayedLayout();
         if (current == null) return;
         int x0 = left + Math.round(current.x() * width / PhoneBrowserSession.WEB_WIDTH);
         int y0 = top + Math.round(current.y() * height / PhoneBrowserSession.WEB_HEIGHT);
         int x1 = left + Math.round((current.x() + current.width()) * width / PhoneBrowserSession.WEB_WIDTH);
         int y1 = top + Math.round((current.y() + current.height()) * height / PhoneBrowserSession.WEB_HEIGHT);
-        graphics.blit(texture, x0, y0, x1 - x0, y1 - y0, 0, feed.height,
-                feed.width, -feed.height, feed.width, feed.height);
+        graphics.blit(texture, x0, y0, x1, y1, 0, 1, 1, 0);
     }
 
     void close(Minecraft game) {
         select(false);
         shot = null;
-        if (registered) game.getTextureManager().release(texture);
-        if (feed != null) feed.destroyBuffers();
-        feed = null;
+        if (feed != null) {
+            game.getTextureManager().release(texture);
+            feed.destroyBuffers();
+            feed = null;
+            binding = null;
+        }
+        if (vertices != null) {
+            vertices.close();
+            vertices = null;
+            cachedCrop = null;
+        }
+    }
+
+    private record Crop(float u0, float v0, float u1, float v1) {}
+
+    private static final class ViewfinderTexture extends AbstractTexture {
+        void update(TextureTarget target) {
+            texture = target.getColorTexture();
+            textureView = target.getColorTextureView();
+            sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
+        }
+
+        @Override public void close() {
+            // The render target owns the color texture and view.
+        }
     }
 
     record Layout(float x, float y, float width, float height, int zoom, int filter, boolean selfie) {

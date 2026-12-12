@@ -1,11 +1,11 @@
 plugins {
     id 'java'
-    id 'net.neoforged.gradle.userdev' version '7.1.9'
+    id 'net.neoforged.gradle.userdev' version '7.1.39'
 }
 
 version = '0.1.2'
 base.archivesName = 'phone-addon-example'
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 sourceSets.main {
     java.srcDir '../src/main/java'
@@ -21,7 +21,7 @@ repositories {
 def phoneProperties = new Properties()
 file('../../../gradle.properties').withInputStream { phoneProperties.load(it) }
 def phoneVersion = phoneProperties.getProperty('mod_version')
-def defaultPhoneJar = file("../../../neoforge/build/libs/pocket-slate-${phoneVersion}+1.21.1-neoforge.jar")
+def defaultPhoneJar = file("../../../neoforge/build/libs/pocket-slate-${phoneVersion}+26.1.2-neoforge.jar")
 def phoneJar = providers.gradleProperty('phoneJar').map { file(it) }.orElse(defaultPhoneJar).map {
     if (!it.isFile()) {
         throw new GradleException("Missing NeoForge phone JAR at ${it}. Build Pocket Slate with -p neoforge jar or pass -PphoneJar.")
@@ -30,7 +30,7 @@ def phoneJar = providers.gradleProperty('phoneJar').map { file(it) }.orElse(defa
 }
 
 dependencies {
-    implementation 'net.neoforged:neoforge:21.1.215'
+    implementation 'net.neoforged:neoforge:26.1.2.124'
     compileOnly files(phoneJar)
 }
 
@@ -39,5 +39,5 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 tasks.named('jar', Jar) {
-    archiveFileName = "phone-addon-example-${version}+1.21.1-neoforge.jar"
+    archiveFileName = "phone-addon-example-${version}+26.1.2-neoforge.jar"
 }

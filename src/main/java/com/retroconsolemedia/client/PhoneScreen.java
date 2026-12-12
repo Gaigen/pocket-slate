@@ -1,7 +1,7 @@
 package com.retroconsolemedia.client;
 
 import com.retroconsolemedia.api.client.PhoneOrientation;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
@@ -94,10 +94,10 @@ public final class PhoneScreen extends PhonePanelScreen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        super.renderBackground(graphics, mouseX, mouseY, delta);
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        super.extractBackground(graphics, mouseX, mouseY, delta);
         if (pageCount > 1) {
-            graphics.drawCenteredString(font, (activePage + 1) + " / " + pageCount, width / 2,
+            graphics.centeredText(font, (activePage + 1) + " / " + pageCount, width / 2,
                     panelY + panelHeight - 49, theme().home().mutedText());
         }
         renderStatus(graphics, panelY + panelHeight - (pageCount > 1 ? 65 : 43));

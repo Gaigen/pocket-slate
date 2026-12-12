@@ -2,7 +2,7 @@ package com.retroconsolemedia.client;
 
 import com.retroconsolemedia.api.client.PhoneAppContext;
 import com.retroconsolemedia.api.client.PhoneTheme;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -32,7 +32,7 @@ abstract class PhoneAppScreen extends PhonePanelScreen {
     }
 
     @Override
-    protected void paintDisplay(GuiGraphics graphics) {
+    protected void paintDisplay(GuiGraphicsExtractor graphics) {
         graphics.fill(panelX + 7, panelY + 8, panelX + panelWidth - 7, panelY + panelHeight - 8, palette().background());
     }
 
@@ -86,11 +86,11 @@ abstract class PhoneAppScreen extends PhonePanelScreen {
         var label = text(key);
         var field = new EditBox(font, x + 7, y + 6, width - 14, 10, label) {
             @Override
-            public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+            public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
                 drawField(graphics, getX() - 7, getY() - 6, getWidth() + 14, 22, isFocused());
                 setTextColor(palette().text());
                 setTextColorUneditable(palette().mutedText());
-                PhoneTextRenderer.withoutShadow(() -> super.renderWidget(graphics, mouseX, mouseY, delta));
+                PhoneTextRenderer.withoutShadow(() -> super.extractWidgetRenderState(graphics, mouseX, mouseY, delta));
             }
         };
         field.setBordered(false);
@@ -107,7 +107,7 @@ abstract class PhoneAppScreen extends PhonePanelScreen {
         }, text("records.delete"), text("records.delete_confirm"), text("records.delete"), text("back")));
     }
 
-    protected final void drawField(GuiGraphics graphics, int x, int y, int width, int height, boolean focused) {
+    protected final void drawField(GuiGraphicsExtractor graphics, int x, int y, int width, int height, boolean focused) {
         if (focused) {
             shape(graphics, x, y, width, height, theme().primary().focus());
             shape(graphics, x + 1, y + 1, width - 2, height - 2, palette().card());
@@ -116,7 +116,7 @@ abstract class PhoneAppScreen extends PhonePanelScreen {
         }
     }
 
-    protected static void shape(GuiGraphics graphics, int x, int y, int width, int height, int colour) {
+    protected static void shape(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int colour) {
         PhoneTileButton.drawRoundedRect(graphics, x, y, width, height, colour);
     }
 
@@ -126,15 +126,15 @@ abstract class PhoneAppScreen extends PhonePanelScreen {
         return font.plainSubstrByWidth(label, Math.max(0, width - font.width("…"))) + "…";
     }
 
-    protected final void centered(GuiGraphics graphics, Component message, int center, int y, int width,
+    protected final void centered(GuiGraphicsExtractor graphics, Component message, int center, int y, int width,
                                   float scale, int colour) {
         String label = fit(message, (int) (width / scale));
         var pose = graphics.pose();
-        pose.pushPose();
-        pose.translate(center, y, 0);
-        pose.scale(scale, scale, 1);
-        graphics.drawString(font, label, -font.width(label) / 2, 0, colour, false);
-        pose.popPose();
+        pose.pushMatrix();
+        pose.translate(center, y);
+        pose.scale(scale, scale);
+        graphics.text(font, label, -font.width(label) / 2, 0, colour, false);
+        pose.popMatrix();
     }
 
     protected final void pinWidget(String key) {
@@ -146,9 +146,9 @@ abstract class PhoneAppScreen extends PhonePanelScreen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        super.renderBackground(graphics, mouseX, mouseY, delta);
-        graphics.drawString(font, fit(title, contentWidth() - (headerHasAction ? 82 : 25)), left() + 21, panelY + 17, palette().text(), false);
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        super.extractBackground(graphics, mouseX, mouseY, delta);
+        graphics.text(font, fit(title, contentWidth() - (headerHasAction ? 82 : 25)), left() + 21, panelY + 17, palette().text(), false);
         graphics.fill(left(), panelY + 34, left() + contentWidth(), panelY + 35, palette().subdued());
         if (status != null) {
             centered(graphics, status, panelX + panelWidth / 2, bottom() + 22, contentWidth(), 0.9f, palette().mutedText());
@@ -175,7 +175,7 @@ abstract class PhoneAppScreen extends PhonePanelScreen {
         }
 
         @Override
-        protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
             int x = getX();
             int y = getY();
             boolean primary = tone == Tone.PRIMARY;

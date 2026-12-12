@@ -14,7 +14,6 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -38,7 +37,7 @@ public final class RetroConsoleMediaNeoForge {
     public RetroConsoleMediaNeoForge(IEventBus modBus) {
         blocks.register(PhoneRemote.RECEIVER_ID.getPath(), PhoneRemote::createReceiverBlock);
         var receiverItem = items.register(PhoneRemote.RECEIVER_ID.getPath(), PhoneRemote::createReceiverItem);
-        var handset = items.register("phone", () -> new PhoneItem(new Item.Properties().stacksTo(1)));
+        var handset = items.register(PhoneItem.ID.getPath(), PhoneItem::new);
         tabs.register(RetroConsoleMedia.DEVICE_TAB.getPath(), () -> CreativeModeTab.builder()
                 .title(RetroConsoleMedia.DEVICE_TAB_TITLE)
                 .icon(() -> handset.get().getDefaultInstance())

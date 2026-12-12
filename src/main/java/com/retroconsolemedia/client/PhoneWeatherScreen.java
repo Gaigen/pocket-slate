@@ -2,7 +2,7 @@ package com.retroconsolemedia.client;
 
 import com.retroconsolemedia.api.client.PhoneAppContext;
 import com.retroconsolemedia.api.client.PhoneOrientation;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 final class PhoneWeatherScreen extends PhoneAppScreen {
@@ -11,8 +11,8 @@ final class PhoneWeatherScreen extends PhoneAppScreen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        super.renderBackground(graphics, mouseX, mouseY, delta);
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        super.extractBackground(graphics, mouseX, mouseY, delta);
         var report = PhoneWeatherClient.read(minecraft);
         boolean wide = orientation == PhoneOrientation.LANDSCAPE;
         int available = panelY + panelHeight - 14 - top();
@@ -26,7 +26,7 @@ final class PhoneWeatherScreen extends PhoneAppScreen {
                 text("weather.forecast"), report.next(), report.remaining());
     }
 
-    private void drawCard(GuiGraphics graphics, int x, int y, int width, int height,
+    private void drawCard(GuiGraphicsExtractor graphics, int x, int y, int width, int height,
                           Component heading, Component primary, Component detail) {
         if (height < 25 || width < 24) return;
         shape(graphics, x, y, width, height, palette().card());

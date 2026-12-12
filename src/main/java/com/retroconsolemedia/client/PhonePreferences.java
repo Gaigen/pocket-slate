@@ -5,7 +5,7 @@ import com.retroconsolemedia.RetroConsoleMedia;
 import com.retroconsolemedia.api.client.PhoneOrientation;
 import com.retroconsolemedia.api.client.PhoneTheme;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -185,7 +185,7 @@ final class PhonePreferences {
     }
 
     private static boolean validKey(String key) {
-        if (key.startsWith("app:")) return ResourceLocation.tryParse(key.substring(4)) != null;
+        if (key.startsWith("app:")) return Identifier.tryParse(key.substring(4)) != null;
         return PhoneTile.isWidgetKey(key);
     }
 
@@ -235,10 +235,10 @@ final class PhonePreferences {
             return Component.translatable("screen.retroconsole_media.wallpaper." + name().toLowerCase(Locale.ROOT));
         }
 
-        ResourceLocation texture(PhoneOrientation orientation) {
+        Identifier texture(PhoneOrientation orientation) {
             String type = name().toLowerCase(Locale.ROOT);
             String layout = orientation == PhoneOrientation.LANDSCAPE ? "wide" : "tall";
-            return ResourceLocation.fromNamespaceAndPath(RetroConsoleMedia.MOD_ID,
+            return Identifier.fromNamespaceAndPath(RetroConsoleMedia.MOD_ID,
                     "textures/gui/wallpapers/" + type + "_" + layout + ".png");
         }
     }

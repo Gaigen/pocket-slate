@@ -1,6 +1,6 @@
 # World Clock add-on
 
-A first Pocket Slate add-on for Minecraft 1.21.1. The shared [example module](src/main/java/example/phoneaddon/ExamplePhoneModule.java) implements `PhoneModule` and registers two entries.
+A first Pocket Slate add-on for Minecraft 26.1.2. The shared [example module](src/main/java/example/phoneaddon/ExamplePhoneModule.java) implements `PhoneModule` and registers two entries.
 
 - **World Clock** runs in portrait and landscape. It draws inside the handset, reads the current theme and shows the in-game time and day. It uses `context.home()` to return to the screen that opened it.
 - The **World Clock** widget shows the in-game time and opens the app when clicked. The widget keeps the original `world_seconds` ID so existing placements still work.
@@ -11,10 +11,10 @@ Build Pocket Slate for the same loader first. From the Pocket Slate repository r
 
 | Loader | Command | Output directory |
 | --- | --- | --- |
-| Fabric | `.\gradlew.bat -p examples/phone-addon remapJar` | `examples/phone-addon/build/libs/` |
+| Fabric | `.\gradlew.bat -p examples/phone-addon jar` | `examples/phone-addon/build/libs/` |
 | NeoForge | `.\gradlew.bat -p examples/phone-addon/neoforge jar` | `examples/phone-addon/neoforge/build/libs/` |
 
-On Linux and macOS, use `./gradlew`. Both projects accept `-PphoneJar=<absolute path>` for a custom phone build. Use the remapped JAR on Fabric.
+On Linux and macOS, use `./gradlew`. Both projects accept `-PphoneJar=<absolute path>` for a custom phone build. Use the Fabric JAR for Minecraft 26.1.2.
 
 Place the example JAR in the client's `mods/` directory along with Pocket Slate and Inlay Web for the same loader. The full launcher is required to browse and pin the example widget. Open **All Apps** to find **World Clock**. In home-screen edit mode, select an empty slot and add **World Clock**.
 

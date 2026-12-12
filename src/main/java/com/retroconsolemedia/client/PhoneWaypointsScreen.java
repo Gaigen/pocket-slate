@@ -2,7 +2,7 @@ package com.retroconsolemedia.client;
 
 import com.retroconsolemedia.api.client.PhoneAppContext;
 import com.retroconsolemedia.client.PhoneJournal.Waypoint;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -45,7 +45,7 @@ final class PhoneWaypointsScreen extends PhoneListScreen {
                 return;
             }
             var block = minecraft.player.blockPosition();
-            var point = new Waypoint(UUID.randomUUID(), world, minecraft.level.dimension().location().toString(),
+            var point = new Waypoint(UUID.randomUUID(), world, minecraft.level.dimension().identifier().toString(),
                     "", block.getX(), block.getY(), block.getZ());
             minecraft.setScreen(new WaypointEditor(context.withHome(this), point, false));
         });
@@ -91,8 +91,8 @@ final class PhoneWaypointsScreen extends PhoneListScreen {
         }
 
         @Override
-        public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-            super.renderBackground(graphics, mouseX, mouseY, delta);
+        public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+            super.extractBackground(graphics, mouseX, mouseY, delta);
             int center = panelX + panelWidth / 2;
             int y = top();
             shape(graphics, left(), y, contentWidth(), 108, palette().card());
@@ -149,8 +149,8 @@ final class PhoneWaypointsScreen extends PhoneListScreen {
         }
 
         @Override
-        public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-            super.renderBackground(graphics, mouseX, mouseY, delta);
+        public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+            super.extractBackground(graphics, mouseX, mouseY, delta);
             int center = panelX + panelWidth / 2;
             shape(graphics, left(), top() + 30, contentWidth(), 38, palette().card());
             centered(graphics, point.dimensionName(), center, top() + 38, contentWidth() - 14, 1f, palette().mutedText());

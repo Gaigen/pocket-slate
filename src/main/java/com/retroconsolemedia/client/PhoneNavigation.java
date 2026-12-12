@@ -17,7 +17,7 @@ record PhoneNavigation(float angle, Component label, Status status) {
         if (game.player == null || game.level == null || !point.world().equals(PhoneJournal.world(game))) {
             return new PhoneNavigation(0, PhoneAppScreen.text("waypoints.other_world"), Status.UNAVAILABLE);
         }
-        if (!game.level.dimension().location().toString().equals(point.dimension())) {
+        if (!game.level.dimension().identifier().toString().equals(point.dimension())) {
             return new PhoneNavigation(0, point.dimensionName(), Status.UNAVAILABLE);
         }
 

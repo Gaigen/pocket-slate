@@ -1,7 +1,7 @@
 package com.retroconsolemedia.client;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.retroconsolemedia.api.client.PhoneAppView;
 import com.retroconsolemedia.api.client.PhoneAppWindow;
 import net.minecraft.client.Minecraft;
@@ -20,6 +20,7 @@ public final class PhoneHeldPointer implements PhoneAppView.Pointer {
     private boolean centered;
     private int glassWidth;
     private int glassHeight;
+    private float nearClip;
 
     PhoneHeldPointer(Predicate<ItemStack> matches) {
         this(matches, false);
@@ -40,7 +41,7 @@ public final class PhoneHeldPointer implements PhoneAppView.Pointer {
         return menuButton && size > 0 ? new PhoneAppWindow.Bounds(glassWidth - size - 4, 4, size, size) : null;
     }
 
-    public boolean hitsMenuButton(double x, double y, int width, int height) {
+    @Override public boolean hitsMenuButton(double x, double y, int width, int height) {
         var menu = menuButton();
         var point = point(x, y, width, height);
         return menu != null && point != null && menu.contains(point.x() * glassWidth, point.y() * glassHeight);
@@ -53,7 +54,14 @@ public final class PhoneHeldPointer implements PhoneAppView.Pointer {
     void updateProjection(PoseStack pose, int width, int height) {
         glassWidth = width;
         glassHeight = height;
-        var glassToClip = new Matrix4f(RenderSystem.getProjectionMatrix())
+        var game = Minecraft.getInstance();
+        var state = game.gameRenderer.getGameRenderState();
+        var windowState = state.windowRenderState;
+        if (windowState.width <= 0 || windowState.height <= 0) return;
+        boolean zeroToOne = RenderSystem.getDevice().isZZeroToOne();
+        nearClip = zeroToOne ? 0f : -1f;
+        var glassToClip = new Matrix4f().perspective((float) Math.toRadians(state.levelRenderState.cameraRenderState.hudFov),
+                        windowState.width / (float) windowState.height, 0.05f, 100f, zeroToOne)
                 .mul(RenderSystem.getModelViewMatrix())
                 .mul(pose.last().pose())
                 .scale(width, height, 1);
@@ -62,7 +70,7 @@ public final class PhoneHeldPointer implements PhoneAppView.Pointer {
         var center = glassToClip.transformProject(new Vector3f(.5f, .5f, 0));
         if (!center.isFinite()) return;
         var window = Minecraft.getInstance().getWindow();
-        GLFW.glfwSetCursorPos(window.getWindow(),
+        GLFW.glfwSetCursorPos(window.handle(),
                 (center.x + 1) * .5 * window.getScreenWidth(),
                 (1 - center.y) * .5 * window.getScreenHeight());
         centered = true;
@@ -72,7 +80,7 @@ public final class PhoneHeldPointer implements PhoneAppView.Pointer {
         if (clipToGlass == null) return null;
         float ndcX = (float) (x * 2 / width - 1);
         float ndcY = (float) (1 - y * 2 / height);
-        var near = clipToGlass.transformProject(ndcX, ndcY, -1, new Vector3f());
+        var near = clipToGlass.transformProject(ndcX, ndcY, nearClip, new Vector3f());
         var far = clipToGlass.transformProject(ndcX, ndcY, .5f, new Vector3f());
         var intersection = near.lerp(far, near.z / (near.z - far.z));
         return intersection.isFinite() ? new Point(intersection.x, intersection.y) : null;

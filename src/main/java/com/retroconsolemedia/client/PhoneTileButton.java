@@ -2,18 +2,18 @@ package com.retroconsolemedia.client;
 
 import com.retroconsolemedia.client.PhoneHomeLayout.WidgetSize;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 
 final class PhoneTileButton extends AbstractButton {
 
     private final PhonePanelScreen phone;
-    private final ResourceLocation icon;
+    private final Identifier icon;
     private final PhoneTile.Widget widget;
     private final WidgetSize widgetSize;
     private final boolean selected;
@@ -35,12 +35,12 @@ final class PhoneTileButton extends AbstractButton {
     }
 
     PhoneTileButton(PhonePanelScreen phone, int x, int y, int width, int height,
-                    Component label, ResourceLocation icon, Runnable action) {
+                    Component label, Identifier icon, Runnable action) {
         this(phone, x, y, width, height, label, icon, null, false, false, WidgetSize.SMALL, action);
     }
 
     private PhoneTileButton(PhonePanelScreen phone, int x, int y, int width, int height,
-                            Component label, ResourceLocation icon, PhoneTile.Widget widget,
+                            Component label, Identifier icon, PhoneTile.Widget widget,
                             boolean selected, boolean showLabel, WidgetSize widgetSize, Runnable action) {
         super(x, y, width, height, label);
         this.phone = phone;
@@ -54,12 +54,12 @@ final class PhoneTileButton extends AbstractButton {
     }
 
     @Override
-    public void onPress() {
+    public void onPress(net.minecraft.client.input.InputWithModifiers input) {
         action.run();
     }
 
     @Override
-    protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         var font = phone.phoneFont();
         int x = getX();
         int y = getY();
@@ -81,7 +81,7 @@ final class PhoneTileButton extends AbstractButton {
 
         drawTile(graphics, iconX, iconY, size, size, phone.theme().home().card(), highlighted);
         int art = Math.min(18, size - 4);
-        graphics.blit(icon, iconX + (size - art) / 2, iconY + (size - art) / 2,
+        PhoneDraw.blit(graphics, icon, iconX + (size - art) / 2, iconY + (size - art) / 2,
                 art, art, 0, 0, 16, 16, 16, 16);
 
         if (showLabel) {
@@ -90,7 +90,7 @@ final class PhoneTileButton extends AbstractButton {
         }
     }
 
-    private void renderWidgetTile(GuiGraphics graphics, Font font, int x, int y, boolean highlighted) {
+    private void renderWidgetTile(GuiGraphicsExtractor graphics, Font font, int x, int y, boolean highlighted) {
         drawTile(graphics, x + 1, y + 1, width - 2, height - 2, phone.theme().home().subdued(), highlighted);
 
         var content = widget.content().get();
@@ -138,7 +138,7 @@ final class PhoneTileButton extends AbstractButton {
                 width - 4, 1f, 0.8f, phone.theme().home().text());
     }
 
-    private void renderNavigation(GuiGraphics graphics, Font font, int x, int y, PhoneTile.Readout content) {
+    private void renderNavigation(GuiGraphicsExtractor graphics, Font font, int x, int y, PhoneTile.Readout content) {
         var course = content.navigation();
         int colour = phone.theme().home().text();
         if (width < 44) {
@@ -156,15 +156,15 @@ final class PhoneTileButton extends AbstractButton {
         }
     }
 
-    private static void renderFittedText(GuiGraphics graphics, Font font, Component message, float x, int y,
+    private static void renderFittedText(GuiGraphicsExtractor graphics, Font font, Component message, float x, int y,
                                          int width, float preferredScale, float minScale, int colour) {
         float scale = Math.max(minScale, Math.min(preferredScale, (float) width / Math.max(1, font.width(message))));
         var pose = graphics.pose();
-        pose.pushPose();
-        pose.translate(x, y, 0);
-        pose.scale(scale, scale, 1);
-        graphics.drawCenteredString(font, fit(font, message, Math.round(width / scale)), 0, 0, colour);
-        pose.popPose();
+        pose.pushMatrix();
+        pose.translate(x, y);
+        pose.scale(scale, scale);
+        graphics.centeredText(font, fit(font, message, Math.round(width / scale)), 0, 0, colour);
+        pose.popMatrix();
     }
 
     private static String fit(Font font, Component component, int width) {
@@ -173,7 +173,7 @@ final class PhoneTileButton extends AbstractButton {
         return font.plainSubstrByWidth(text, Math.max(0, width - font.width("…"))) + "…";
     }
 
-    private void drawTile(GuiGraphics graphics, int x, int y, int width, int height, int colour, boolean highlighted) {
+    private void drawTile(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int colour, boolean highlighted) {
         if (highlighted) {
             drawRoundedRect(graphics, x, y, width, height, phone.preferences.accent().colour);
             drawRoundedRect(graphics, x + 1, y + 1, width - 2, height - 2, colour);
@@ -182,7 +182,7 @@ final class PhoneTileButton extends AbstractButton {
         }
     }
 
-    static void drawRoundedRect(GuiGraphics graphics, int x, int y, int width, int height, int colour) {
+    static void drawRoundedRect(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int colour) {
         if (width <= 0 || height <= 0) return;
         if (width < 5 || height < 5) {
             graphics.fill(x, y, x + width, y + height, colour);

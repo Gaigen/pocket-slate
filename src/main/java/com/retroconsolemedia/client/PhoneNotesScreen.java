@@ -2,7 +2,7 @@ package com.retroconsolemedia.client;
 
 import com.retroconsolemedia.api.client.PhoneAppContext;
 import com.retroconsolemedia.client.PhoneJournal.Note;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -154,15 +154,15 @@ final class PhoneNotesScreen extends PhoneListScreen {
         }
 
         @Override
-        public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-            super.renderBackground(graphics, mouseX, mouseY, delta);
+        public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+            super.extractBackground(graphics, mouseX, mouseY, delta);
             String title = fit(Component.literal(note.title()), (int) (contentWidth() / 1.38f));
             var pose = graphics.pose();
-            pose.pushPose();
-            pose.translate(left() + 3, top() + 4, 0);
-            pose.scale(1.38f, 1.38f, 1);
-            graphics.drawString(font, title, 0, 0, palette().text(), false);
-            pose.popPose();
+            pose.pushMatrix();
+            pose.translate(left() + 3, top() + 4);
+            pose.scale(1.38f, 1.38f);
+            graphics.text(font, title, 0, 0, palette().text(), false);
+            pose.popMatrix();
 
             var linked = journal.waypoint(note.waypoint());
             if (linked != null) {
@@ -171,10 +171,10 @@ final class PhoneNotesScreen extends PhoneListScreen {
                     var route = PhoneNavigation.toward(linked, minecraft, delta);
                     PhoneCompass.render(graphics, left() + 4, guideY, 17, route, theme().display().text());
                     var label = route.arrived() ? route.label() : text("notes.active_route", route.label());
-                    graphics.drawString(font, fit(label, contentWidth() - 30),
+                    graphics.text(font, fit(label, contentWidth() - 30),
                             left() + 25, guideY + 5, theme().primary().fill(), false);
                 } else {
-                    graphics.drawString(font, fit(text("notes.inactive_route"), contentWidth() - 8),
+                    graphics.text(font, fit(text("notes.inactive_route"), contentWidth() - 8),
                             left() + 5, guideY + 5, palette().mutedText(), false);
                 }
             }
@@ -206,29 +206,15 @@ final class PhoneNotesScreen extends PhoneListScreen {
             nameField.setResponder(value -> name = value);
             var prompt = text("notes.body");
             int bodyY = top() + 29;
-            bodyField = new MultiLineEditBox(font, left(), bodyY, contentWidth(),
-                    Math.max(24, bottom() - 39 - bodyY), prompt, prompt) {
-                @Override
-                protected void renderBackground(GuiGraphics graphics) {
-                    int surface = theme().display().card();
-                    if (isFocused()) {
-                        shape(graphics, getX(), getY(), getWidth(), getHeight(), theme().primary().focus());
-                        shape(graphics, getX() + 1, getY() + 1, getWidth() - 2, getHeight() - 2, surface);
-                    } else {
-                        shape(graphics, getX(), getY(), getWidth(), getHeight(), surface);
-                    }
-                }
-
-                @Override
-                protected void renderContents(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-                    PhoneTextRenderer.withoutShadow(() -> super.renderContents(graphics, mouseX, mouseY, delta));
-                }
-
-                @Override
-                protected void renderDecorations(GuiGraphics graphics) {
-                    PhoneTextRenderer.withoutShadow(() -> super.renderDecorations(graphics));
-                }
-            };
+            bodyField = MultiLineEditBox.builder()
+                    .setX(left())
+                    .setY(bodyY)
+                    .setPlaceholder(prompt)
+                    .setTextColor(theme().display().text())
+                    .setTextShadow(false)
+                    .setCursorColor(theme().display().text())
+                    .setShowBackground(false)
+                    .build(font, contentWidth(), Math.max(24, bottom() - 39 - bodyY), prompt);
             bodyField.setCharacterLimit(BODY_LIMIT);
             bodyField.setValue(body);
             bodyField.setValueListener(value -> body = value);

@@ -10,10 +10,10 @@ import com.retroconsolemedia.api.client.PhoneApp;
 import com.retroconsolemedia.api.client.PhoneAppContext;
 import com.retroconsolemedia.api.client.PhoneWidget;
 import com.retroconsolemedia.remote.PhoneRemote;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 
 import java.io.ByteArrayInputStream;
@@ -33,6 +33,17 @@ import java.util.concurrent.CompletionStage;
 
 /** Adapts the local web UI to the same records and timer used by the in-game phone. */
 final class PhoneWebApps {
+    private static byte[] encodePng(NativeImage image) throws java.io.IOException {
+        var rgb = new java.awt.image.BufferedImage(image.getWidth(), image.getHeight(), java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < image.getHeight(); y++) {
+            for (int x = 0; x < image.getWidth(); x++) rgb.setRGB(x, y, image.getPixel(x, y));
+        }
+        try (var bytes = new java.io.ByteArrayOutputStream()) {
+            if (!javax.imageio.ImageIO.write(rgb, "PNG", bytes)) throw new java.io.IOException("No PNG writer");
+            return bytes.toByteArray();
+        }
+    }
+
     private static final Gson JSON = new Gson();
     private final PhonePreferences preferences;
     private final PhoneJournal journal;
@@ -46,8 +57,8 @@ final class PhoneWebApps {
     private final IntPredicate acceptAppFrameLayout;
     private final Predicate<PhoneBrowserScreen> ownsScreen;
     private final Supplier<InteractionHand> heldHand;
-    private final Map<ResourceLocation, PhoneApp> modules;
-    private final Map<ResourceLocation, PhoneWidget> widgets;
+    private final Map<Identifier, PhoneApp> modules;
+    private final Map<Identifier, PhoneWidget> widgets;
 
     PhoneWebApps(PhonePreferences preferences, PhoneJournal journal, PhoneTimer timer, PhonePhotos photos,
                  PhoneApps.Registry registry, PhoneWebCamera camera, PhoneActivity activity,
@@ -198,7 +209,7 @@ final class PhoneWebApps {
             for (int i = 0; i < Math.min(wanted.size(), 24); i++) {
                 var key = wanted.get(i);
                 if (!key.isJsonPrimitive() || !key.getAsJsonPrimitive().isString()) continue;
-                var id = ResourceLocation.tryParse(key.getAsString());
+                var id = Identifier.tryParse(key.getAsString());
                 if (id == null || readouts.has(id.toString())) continue;
                 var widget = widgets.get(id);
                 if (widget == null) continue;
@@ -225,11 +236,11 @@ final class PhoneWebApps {
                 "next", weather.next().getString(), "remaining", weather.remaining().getString())));
         data.addProperty("world", PhoneJournal.world(game));
         if (game.level != null && game.player != null) {
-            data.addProperty("dimension", game.level.dimension().location().toString());
+            data.addProperty("dimension", game.level.dimension().identifier().toString());
             data.addProperty("x", game.player.getX());
             data.addProperty("z", game.player.getZ());
             data.addProperty("yaw", game.player.getYRot());
-            long ticks = game.level.getDayTime();
+            long ticks = game.level.getDefaultClockTime();
             data.addProperty("worldMinutes", (Math.floorMod(ticks, 24000L) * 1440 / 24000 + 360) % 1440);
             data.addProperty("day", Math.floorDiv(ticks, 24000L) + 1);
         }
@@ -267,7 +278,7 @@ final class PhoneWebApps {
         var world = PhoneJournal.world(game);
         if (world == null || game.player == null || game.level == null) throw new IllegalStateException("No local world");
         var position = game.player.blockPosition();
-        var point = new PhoneJournal.Waypoint(UUID.randomUUID(), world, game.level.dimension().location().toString(),
+        var point = new PhoneJournal.Waypoint(UUID.randomUUID(), world, game.level.dimension().identifier().toString(),
                 PhoneAppScreen.text("waypoints.new").getString(), position.getX(), position.getY(), position.getZ());
         if (!journal.saveWaypoint(point)) throw new IllegalStateException("Could not save waypoint");
         return point;
@@ -313,7 +324,7 @@ final class PhoneWebApps {
     private boolean openModule(Minecraft game, String appId) {
         var screen = openScreen(game);
         if (screen == null) return false;
-        var id = ResourceLocation.tryParse(appId);
+        var id = Identifier.tryParse(appId);
         if (id == null) return false;
         var app = modules.get(id);
         if (app == null) return false;
@@ -414,12 +425,12 @@ final class PhoneWebApps {
     private static String readPhoto(PhonePhotos.Photo photo, int edge) {
         try (var source = NativeImage.read(Files.newInputStream(photo.file()))) {
             float scale = Math.min(1f, (float) edge / Math.max(source.getWidth(), source.getHeight()));
-            if (scale == 1f) return "data:image/png;base64," + Base64.getEncoder().encodeToString(source.asByteArray());
+            if (scale == 1f) return "data:image/png;base64," + Base64.getEncoder().encodeToString(encodePng(source));
             int width = Math.max(1, Math.round(source.getWidth() * scale));
             int height = Math.max(1, Math.round(source.getHeight() * scale));
             try (var resized = new NativeImage(width, height, false)) {
                 source.resizeSubRectTo(0, 0, source.getWidth(), source.getHeight(), resized);
-                return "data:image/png;base64," + Base64.getEncoder().encodeToString(resized.asByteArray());
+                return "data:image/png;base64," + Base64.getEncoder().encodeToString(encodePng(resized));
             }
         } catch (IOException error) {
             throw new IllegalStateException("Could not read phone photo", error);

@@ -3,7 +3,7 @@ package com.retroconsolemedia.client;
 import com.retroconsolemedia.api.client.PhoneAppWindow;
 import com.retroconsolemedia.api.client.PhoneOrientation;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Draws the native app frame independently of the launcher document. */
 final class PhoneAppChrome implements PhoneAppWindow {
@@ -22,23 +22,23 @@ final class PhoneAppChrome implements PhoneAppWindow {
     }
 
     @Override
-    public boolean drawLauncher(GuiGraphics graphics, int width, int height) {
+    public boolean drawLauncher(GuiGraphicsExtractor graphics, int width, int height) {
         return drawLauncherFrame(graphics, width, height, false);
     }
 
     @Override
-    public boolean drawAppLayout(GuiGraphics graphics, int width, int height) {
+    public boolean drawAppLayout(GuiGraphicsExtractor graphics, int width, int height) {
         return drawLauncherFrame(graphics, width, height, true);
     }
 
-    private boolean drawLauncherFrame(GuiGraphics graphics, int width, int height, boolean showIndicators) {
+    private boolean drawLauncherFrame(GuiGraphicsExtractor graphics, int width, int height, boolean showIndicators) {
         if (launcher == null) return PhoneAppWindow.super.drawLauncher(graphics, width, height);
         graphics.fill(0, 0, width, height, 0x58000000);
         return launcher.draw(graphics, layout(width, height).canvas(), orientation, this, showIndicators);
     }
 
     interface LauncherFrame {
-        boolean draw(GuiGraphics graphics, Bounds canvas, PhoneOrientation orientation,
+        boolean draw(GuiGraphicsExtractor graphics, Bounds canvas, PhoneOrientation orientation,
                      PhoneAppChrome view, boolean showIndicators);
     }
 
@@ -63,7 +63,7 @@ final class PhoneAppChrome implements PhoneAppWindow {
     }
 
     @Override
-    public void draw(GuiGraphics graphics, int width, int height) {
+    public void draw(GuiGraphicsExtractor graphics, int width, int height) {
         var layout = layout(width, height);
         int w = layout.designWidth(), h = layout.designHeight();
         var casing = preferences.caseColour();
@@ -86,27 +86,27 @@ final class PhoneAppChrome implements PhoneAppWindow {
         var game = Minecraft.getInstance();
         var time = game.level != null && !preferences.usesLocalClock() ? PhoneClockScreen.worldTime(game) : PhoneTile.clockTime();
         var label = layout.area(23, 29, w - 40, 45);
-        graphics.pose().pushPose();
-        graphics.pose().translate(label.x(), label.y(), 0);
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(label.x(), label.y());
         float textScale = Math.min(1.3f, Math.max(.25f, label.height() / 12f));
-        graphics.pose().scale(textScale, textScale, 1);
-        graphics.drawString(game.font, time, 0, 0, theme.text(), false);
-        graphics.pose().popPose();
+        graphics.pose().scale(textScale, textScale);
+        graphics.text(game.font, time, 0, 0, theme.text(), false);
+        graphics.pose().popMatrix();
     }
 
-    private static void rounded(GuiGraphics graphics, Bounds bounds, int radius, int colour) {
+    private static void rounded(GuiGraphicsExtractor graphics, Bounds bounds, int radius, int colour) {
         int step = Math.max(1, radius / 2);
         graphics.fill(bounds.x() + radius, bounds.y(), bounds.right() - radius, bounds.bottom(), colour);
         graphics.fill(bounds.x() + step, bounds.y() + step, bounds.right() - step, bounds.bottom() - step, colour);
         graphics.fill(bounds.x(), bounds.y() + radius, bounds.right(), bounds.bottom() - radius, colour);
     }
 
-    private static void fill(GuiGraphics graphics, Bounds area, int colour) {
+    private static void fill(GuiGraphicsExtractor graphics, Bounds area, int colour) {
         graphics.fill(area.x(), area.y(), area.right(), area.bottom(), colour);
     }
 
-    private static void outline(GuiGraphics graphics, Bounds area, int colour) {
-        graphics.renderOutline(area.x(), area.y(), area.width(), area.height(), colour);
+    private static void outline(GuiGraphicsExtractor graphics, Bounds area, int colour) {
+        graphics.outline(area.x(), area.y(), area.width(), area.height(), colour);
     }
 
     private Layout layout(int width, int height) {

@@ -3,10 +3,10 @@
   "category": "equipment",
   "pattern": ["CGC", "CRC", " Q "],
   "key": {
-    "C": {"item": "minecraft:copper_ingot"},
-    "G": {"item": "minecraft:glass_pane"},
-    "R": {"item": "minecraft:redstone"},
-    "Q": {"item": "minecraft:quartz"}
+    "C": "minecraft:copper_ingot",
+    "G": "minecraft:glass_pane",
+    "R": "minecraft:redstone",
+    "Q": "minecraft:quartz"
   },
   "result": {"id": "retroconsole_media:phone", "count": 1}
 }

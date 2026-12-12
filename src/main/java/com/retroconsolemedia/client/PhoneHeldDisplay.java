@@ -10,14 +10,15 @@ import com.retroconsolemedia.api.client.PhoneAppWindow;
 import com.retroconsolemedia.api.client.PhoneTheme;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -26,7 +27,7 @@ import java.util.UUID;
 import java.util.stream.Stream;
 
 public final class PhoneHeldDisplay {
-    private static final ResourceLocation WHITE = ResourceLocation.fromNamespaceAndPath(
+    private static final Identifier WHITE = Identifier.fromNamespaceAndPath(
             RetroConsoleMedia.MOD_ID, "textures/gui/phone/display_pixel.png");
     // Match the glass in phone_body.json, with a small inset and a positive depth offset.
     static final int GLASS_WIDTH = 98;
@@ -98,7 +99,7 @@ public final class PhoneHeldDisplay {
         });
     }
 
-    public static void render(Minecraft game, ItemStack stack, PoseStack pose, MultiBufferSource buffers, boolean rotateLeft,
+    public static void render(Minecraft game, ItemStack stack, PoseStack pose, SubmitNodeCollector buffers, boolean rotateLeft,
                               boolean projectPointer) {
         if (journal == null || !PhoneOverlayScreen.showsHeldDisplay(game) || game.player == null || game.player.isSpectator()
                 || game.getCameraEntity() != game.player) return;
@@ -113,7 +114,7 @@ public final class PhoneHeldDisplay {
     }
 
     public static void renderOther(Minecraft game, net.minecraft.world.entity.player.Player owner, ItemStack stack,
-                                   PoseStack pose, MultiBufferSource buffers, boolean rotateLeft) {
+                                   PoseStack pose, SubmitNodeCollector buffers, boolean rotateLeft) {
         var texture = PhoneScreenShareClient.texture(game, owner, stack);
         if (texture == null) return;
         boolean wide = PhoneItem.isLandscape(stack);
@@ -121,7 +122,7 @@ public final class PhoneHeldDisplay {
         int height = wide ? GLASS_WIDTH : GLASS_HEIGHT;
         pose.pushPose();
         positionGlass(pose, wide, rotateLeft, width, height);
-        quad(pose, buffers, RenderType.text(texture), width, height, 0xFFFFFFFF, 0, 0, 1, 1);
+        quad(pose, buffers, RenderTypes.text(texture), width, height, 0xFFFFFFFF, 0, 0, 1, 1);
         pose.popPose();
     }
 
@@ -132,7 +133,7 @@ public final class PhoneHeldDisplay {
         pose.translate(-width / 2f, -height / 2f, 0);
     }
 
-    static void drawGlass(Minecraft game, ItemStack stack, PoseStack pose, MultiBufferSource buffers,
+    static void drawGlass(Minecraft game, ItemStack stack, PoseStack pose, SubmitNodeCollector buffers,
                           boolean projectPointer) {
         boolean wide = PhoneItem.isLandscape(stack);
         int width = wide ? GLASS_HEIGHT : GLASS_WIDTH;
@@ -148,7 +149,7 @@ public final class PhoneHeldDisplay {
                 pose.translate(0, 0, .2f);
                 if (projectPointer) pointer.updateProjection(pose, width, height);
                 if (texture != null) {
-                    quad(pose, buffers, RenderType.text(texture), width, height, 0xFFFFFFFF, 0, 1, 1, 0);
+                    quad(pose, buffers, RenderTypes.text(texture), width, height, 0xFFFFFFFF, 0, 1, 1, 0);
                 }
                 pose.popPose();
                 return;
@@ -166,7 +167,7 @@ public final class PhoneHeldDisplay {
                 pose.translate((width - frameWidth) / 2f, (height - frameHeight) / 2f, .2f);
                 pose.scale(frameWidth, frameHeight, 1);
                 int top = appFrame.flippedY() ? 1 : 0;
-                quad(pose, buffers, RenderType.text(appFrame.texture()), 1, 1, 0xFFFFFFFF, 0, top, 1, 1 - top);
+                quad(pose, buffers, RenderTypes.text(appFrame.texture()), 1, 1, 0xFFFFFFFF, 0, top, 1, 1 - top);
                 pose.popPose();
             } else if (appFrame.status() != null) {
                 pose.pushPose();
@@ -186,7 +187,7 @@ public final class PhoneHeldDisplay {
                     drawViewfinder(pose, buffers, frame, camera, width, height);
                 }
                 // The text shader samples the lightmap without applying directional light to the display.
-                quad(pose, buffers, RenderType.text(frame.texture()), width, height, 0xFFFFFFFF,
+                quad(pose, buffers, RenderTypes.text(frame.texture()), width, height, 0xFFFFFFFF,
                         frame.u0(), frame.v0(), frame.u1(), frame.v1());
             }
             return;
@@ -207,7 +208,7 @@ public final class PhoneHeldDisplay {
         }
     }
 
-    private static void drawAppMenu(PoseStack pose, MultiBufferSource buffers, PhoneAppWindow.Bounds box) {
+    private static void drawAppMenu(PoseStack pose, SubmitNodeCollector buffers, PhoneAppWindow.Bounds box) {
         pose.pushPose();
         pose.translate(box.x(), box.y(), .4f);
         quad(pose, buffers, WHITE, box.width(), box.height(), 0xFF2F4339);
@@ -219,7 +220,7 @@ public final class PhoneHeldDisplay {
         pose.popPose();
     }
 
-    private static void renderHome(Font font, PoseStack pose, MultiBufferSource buffers, int width, int height) {
+    private static void renderHome(Font font, PoseStack pose, SubmitNodeCollector buffers, int width, int height) {
         centered(font, pose, buffers, currentAppLabel().getString(), width / 2, 11, width - 14, 1.05f, display().mutedText());
         centered(font, pose, buffers, PhoneTile.clockTime().getString(), width / 2, height / 2 - 11,
                 width - 14, 2.25f, display().text());
@@ -227,7 +228,7 @@ public final class PhoneHeldDisplay {
                 height - 23, width - 14, 0.9f, display().mutedText());
     }
 
-    private static void renderTimer(Font font, PoseStack pose, MultiBufferSource buffers, int width, int height) {
+    private static void renderTimer(Font font, PoseStack pose, SubmitNodeCollector buffers, int width, int height) {
         centered(font, pose, buffers, currentAppLabel().getString(), width / 2, 12, width - 14, 1.1f, display().mutedText());
         centered(font, pose, buffers, timer.display(), width / 2, height / 2 - 13, width - 14, 2.8f, display().text());
         var label = PhoneAppScreen.text(switch (timer.state()) {
@@ -239,7 +240,7 @@ public final class PhoneHeldDisplay {
         centered(font, pose, buffers, label.getString(), width / 2, height - 26, width - 14, 1.02f, display().mutedText());
     }
 
-    private static void renderNote(Font font, PoseStack pose, MultiBufferSource buffers, int width, int height) {
+    private static void renderNote(Font font, PoseStack pose, SubmitNodeCollector buffers, int width, int height) {
         int inset = 9;
         pose.pushPose();
         pose.translate(inset, 9, 0.35f);
@@ -286,7 +287,7 @@ public final class PhoneHeldDisplay {
         return notePreview.lines();
     }
 
-    private static void renderWaypoints(Minecraft game, PoseStack pose, MultiBufferSource buffers,
+    private static void renderWaypoints(Minecraft game, PoseStack pose, SubmitNodeCollector buffers,
                                         int width, int height, boolean wide) {
         String world = PhoneJournal.world(game);
         var point = journal.pinnedWaypoint(world);
@@ -308,7 +309,7 @@ public final class PhoneHeldDisplay {
         int textLeft = wide ? 80 : 6;
         int textWidth = width - textLeft - (wide ? 9 : 6);
         int textX = textLeft + textWidth / 2;
-        var navigation = PhoneNavigation.toward(point, game, game.getTimer().getGameTimeDeltaPartialTick(false));
+        var navigation = PhoneNavigation.toward(point, game, game.getDeltaTracker().getGameTimeDeltaPartialTick(false));
         renderCompass(pose, buffers, graphicX, graphicY, wide ? 54 : 66, navigation);
         float titleScale = Math.clamp((float) textWidth / Math.max(1, game.font.width(point.title())), 0.88f, 1.15f);
         centered(game.font, pose, buffers, point.title(), textX, wide ? height / 2 - 16 : 10,
@@ -317,7 +318,7 @@ public final class PhoneHeldDisplay {
                 textWidth, 1.5f, display().text());
     }
 
-    private static void renderPhoto(Minecraft game, PoseStack pose, MultiBufferSource buffers, int width, int height) {
+    private static void renderPhoto(Minecraft game, PoseStack pose, SubmitNodeCollector buffers, int width, int height) {
         var photo = photos.find(openedPhoto);
         if (photo == null) photo = photos.latest();
         var preview = photos.preview(game, photo);
@@ -338,7 +339,7 @@ public final class PhoneHeldDisplay {
         pose.popPose();
     }
 
-    private static void renderCompass(PoseStack pose, MultiBufferSource buffers, int x, int y, int size,
+    private static void renderCompass(PoseStack pose, SubmitNodeCollector buffers, int x, int y, int size,
                                       PhoneNavigation navigation) {
         pose.pushPose();
         pose.translate(x, y, 0.35f);
@@ -360,24 +361,25 @@ public final class PhoneHeldDisplay {
         return preferences.theme().display();
     }
 
-    private static void centered(Font font, PoseStack pose, MultiBufferSource buffers, String value,
+    private static void centered(Font font, PoseStack pose, SubmitNodeCollector buffers, String value,
                                  int x, int y, int width, float scale, int colour) {
         text(font, pose, buffers, value, x, y, width, scale, colour, true);
     }
 
-    private static void text(Font font, PoseStack pose, MultiBufferSource buffers, String value,
+    private static void text(Font font, PoseStack pose, SubmitNodeCollector buffers, String value,
                              int x, int y, int width, float scale, int colour, boolean centered) {
         int max = (int) (width / scale);
         if (font.width(value) > max) value = font.plainSubstrByWidth(value, max - font.width("…")) + "…";
         pose.pushPose();
         pose.translate(x, y, 0.75f);
         pose.scale(scale, scale, 1);
-        font.drawInBatch(value, centered ? -font.width(value) / 2f : 0, 0, colour, false, pose.last().pose(), buffers,
-                Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+        buffers.submitText(pose, centered ? -font.width(value) / 2f : 0, 0,
+                net.minecraft.util.FormattedCharSequence.forward(value, Style.EMPTY), false,
+                Font.DisplayMode.NORMAL, LightCoordsUtil.FULL_BRIGHT, colour, 0, 0);
         pose.popPose();
     }
 
-    private static void drawViewfinder(PoseStack pose, MultiBufferSource buffers,
+    private static void drawViewfinder(PoseStack pose, SubmitNodeCollector buffers,
                                        com.retroconsoleweb.BrowserSurface.TextureRegion glass,
                                        PhoneWebCamera camera, int width, int height) {
         var layout = camera.displayedLayout();
@@ -391,47 +393,43 @@ public final class PhoneHeldDisplay {
         float y1 = Math.min(bottom, layout.y() + layout.height());
         if (x1 <= x0 || y1 <= y0) return;
 
-        var consumer = buffers.getBuffer(RenderType.text(camera.texture()));
         pose.pushPose();
         pose.translate((x0 - left) * width / (right - left), (y0 - top) * height / (bottom - top), -.2f);
-        var transform = pose.last();
         float cropWidth = (x1 - x0) * width / (right - left);
         float cropHeight = (y1 - y0) * height / (bottom - top);
         float u0 = (x0 - layout.x()) / layout.width();
         float u1 = (x1 - layout.x()) / layout.width();
         float v0 = 1 - (y0 - layout.y()) / layout.height();
         float v1 = 1 - (y1 - layout.y()) / layout.height();
-        vertex(consumer, transform, 0, cropHeight, u0, v1, 0xFFFFFFFF);
-        vertex(consumer, transform, cropWidth, cropHeight, u1, v1, 0xFFFFFFFF);
-        vertex(consumer, transform, cropWidth, 0, u1, v0, 0xFFFFFFFF);
-        vertex(consumer, transform, 0, 0, u0, v0, 0xFFFFFFFF);
+        quad(pose, buffers, RenderTypes.text(camera.texture()), cropWidth, cropHeight,
+                0xFFFFFFFF, u0, v0, u1, v1);
         pose.popPose();
     }
 
-    private static void quad(PoseStack pose, MultiBufferSource buffers, ResourceLocation texture,
+    private static void quad(PoseStack pose, SubmitNodeCollector buffers, Identifier texture,
                              int width, int height, int colour) {
         quad(pose, buffers, texture, width, height, colour, 0, 0);
     }
 
-    private static void quad(PoseStack pose, MultiBufferSource buffers, ResourceLocation texture,
+    private static void quad(PoseStack pose, SubmitNodeCollector buffers, Identifier texture,
                              int width, int height, int colour, float insetU, float insetV) {
-        quad(pose, buffers, RenderType.entityCutoutNoCull(texture), width, height, colour,
+        quad(pose, buffers, RenderTypes.entityCutout(texture), width, height, colour,
                 insetU, insetV, 1 - insetU, 1 - insetV);
     }
 
-    private static void quad(PoseStack pose, MultiBufferSource buffers, RenderType type,
-                             int width, int height, int colour, float u0, float v0, float u1, float v1) {
-        var consumer = buffers.getBuffer(type);
-        var transform = pose.last();
-        vertex(consumer, transform, 0, height, u0, v1, colour);
-        vertex(consumer, transform, width, height, u1, v1, colour);
-        vertex(consumer, transform, width, 0, u1, v0, colour);
-        vertex(consumer, transform, 0, 0, u0, v0, colour);
+    private static void quad(PoseStack pose, SubmitNodeCollector buffers, RenderType type,
+                             float width, float height, int colour, float u0, float v0, float u1, float v1) {
+        buffers.submitCustomGeometry(pose, type, (transform, consumer) -> {
+            vertex(consumer, transform, 0, height, u0, v1, colour);
+            vertex(consumer, transform, width, height, u1, v1, colour);
+            vertex(consumer, transform, width, 0, u1, v0, colour);
+            vertex(consumer, transform, 0, 0, u0, v0, colour);
+        });
     }
 
     private static void vertex(VertexConsumer out, PoseStack.Pose pose, float x, float y, float u, float v, int colour) {
         out.addVertex(pose, x, y, 0).setColor(colour).setUv(u, v)
-                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, 0, 0, 1);
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(pose, 0, 0, 1);
     }
 
     private enum Page {

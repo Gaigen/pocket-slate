@@ -8,12 +8,16 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.Block;
+import java.util.Set;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -34,7 +38,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public final class PhoneRemote {
-    public static final ResourceLocation RECEIVER_ID = id("signal_receiver");
+    public static final Identifier RECEIVER_ID = id("signal_receiver");
     private static final String LINKS_KEY = "retroconsole_media_receivers";
     private static final int MAX_LINKS = 8;
     private static SignalReceiverBlock receiverBlock;
@@ -44,7 +48,8 @@ public final class PhoneRemote {
     private PhoneRemote() {}
 
     public static SignalReceiverBlock createReceiverBlock() {
-        receiverBlock = new SignalReceiverBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_BLOCK));
+        receiverBlock = new SignalReceiverBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_BLOCK)
+                .setId(ResourceKey.create(Registries.BLOCK, RECEIVER_ID)));
         return receiverBlock;
     }
 
@@ -53,11 +58,11 @@ public final class PhoneRemote {
     }
 
     public static BlockItem createReceiverItem() {
-        return new BlockItem(receiverBlock, new Item.Properties());
+        return new BlockItem(receiverBlock, new Item.Properties().setId(ResourceKey.create(Registries.ITEM, RECEIVER_ID)));
     }
 
     public static BlockEntityType<?> createReceiverType() {
-        RECEIVER_ENTITY = BlockEntityType.Builder.of(SignalReceiver::new, receiverBlock).build(null);
+        RECEIVER_ENTITY = new BlockEntityType<>(SignalReceiver::new, Set.of(receiverBlock));
         return RECEIVER_ENTITY;
     }
 
@@ -73,7 +78,7 @@ public final class PhoneRemote {
     }
 
     public static void pair(ServerPlayer player, ItemStack phone, BlockPos pos) {
-        ServerLevel world = player.serverLevel();
+        ServerLevel world = player.level();
         var chunk = loadedChunk(world, pos);
         if (player.isSpectator() || chunk == null || !world.mayInteract(player, pos)
                 || !(chunk.getBlockEntity(pos, LevelChunk.EntityCreationType.CHECK) instanceof SignalReceiver receiver)) return;
@@ -92,14 +97,14 @@ public final class PhoneRemote {
             feedback(player, "limit");
             return;
         }
-        entries.add(new Link(receiver.id(), world.dimension().location(), pos.immutable()));
+        entries.add(new Link(receiver.id(), world.dimension().identifier(), pos.immutable()));
         save(phone, entries);
         sendSnapshot(player);
         feedback(player, "paired");
     }
 
     static boolean hasInHand(ServerPlayer player, UUID receiver, BlockPos position) {
-        var dimension = player.serverLevel().dimension().location();
+        var dimension = player.level().dimension().identifier();
         for (InteractionHand hand : InteractionHand.values()) {
             if (links(player.getItemInHand(hand)).stream().anyMatch(link ->
                     link.id().equals(receiver) && link.dimension().equals(dimension) && link.pos().equals(position))) return true;
@@ -109,13 +114,15 @@ public final class PhoneRemote {
 
     public static List<Link> links(ItemStack phone) {
         if (!isPhone(phone)) return List.of();
-        var tag = phone.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getList(LINKS_KEY, Tag.TAG_COMPOUND);
+        var tag = phone.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getListOrEmpty(LINKS_KEY);
         var links = new ArrayList<Link>();
         for (int i = 0; i < Math.min(tag.size(), MAX_LINKS); i++) {
-            var entry = tag.getCompound(i);
-            var dimension = ResourceLocation.tryParse(entry.getString("Dimension"));
-            if (dimension != null && entry.hasUUID("Id") && entry.contains("Pos", Tag.TAG_LONG)) {
-                links.add(new Link(entry.getUUID("Id"), dimension, BlockPos.of(entry.getLong("Pos"))));
+            var entry = tag.getCompoundOrEmpty(i);
+            var dimension = Identifier.tryParse(entry.getStringOr("Dimension", ""));
+            var uuid = entry.read("Id", UUIDUtil.CODEC);
+            var pos = entry.getLong("Pos");
+            if (dimension != null && uuid.isPresent() && pos.isPresent()) {
+                links.add(new Link(uuid.get(), dimension, BlockPos.of(pos.get())));
             }
         }
         return links;
@@ -125,7 +132,7 @@ public final class PhoneRemote {
         var entries = new ListTag();
         for (var link : links) {
             var entry = new CompoundTag();
-            entry.putUUID("Id", link.id());
+            entry.store("Id", UUIDUtil.CODEC, link.id());
             entry.putString("Dimension", link.dimension().toString());
             entry.putLong("Pos", link.pos().asLong());
             entries.add(entry);
@@ -146,8 +153,8 @@ public final class PhoneRemote {
             return;
         }
 
-        var world = player.serverLevel();
-        var chunk = target.dimension().equals(world.dimension().location()) ? loadedChunk(world, target.pos()) : null;
+        var world = player.level();
+        var chunk = target.dimension().equals(world.dimension().identifier()) ? loadedChunk(world, target.pos()) : null;
         var receiver = receiver(player, target, chunk);
         if (receiver == null || !world.mayInteract(player, target.pos())) {
             feedback(player, "unavailable");
@@ -166,12 +173,12 @@ public final class PhoneRemote {
 
     private static void sendSnapshot(ServerPlayer player) {
         if (!packets.canSend(player, Snapshot.TYPE)) return;
-        var world = player.serverLevel();
+        var world = player.level();
         Map<UUID, Entry> entries = new LinkedHashMap<>();
         for (InteractionHand hand : InteractionHand.values()) {
             for (var link : links(player.getItemInHand(hand))) {
                 if (entries.containsKey(link.id())) continue;
-                if (!link.dimension().equals(world.dimension().location())) {
+                if (!link.dimension().equals(world.dimension().identifier())) {
                     entries.put(link.id(), new Entry(link.id(), Availability.OTHER_WORLD, Mode.TOGGLE, false));
                     continue;
                 }
@@ -202,18 +209,18 @@ public final class PhoneRemote {
     }
 
     private static void feedback(ServerPlayer player, String key) {
-        player.displayClientMessage(Component.translatable("screen.retroconsole_media.remote." + key), true);
+        player.sendSystemMessage(Component.translatable("screen.retroconsole_media.remote." + key), true);
     }
 
-    private static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(RetroConsoleMedia.MOD_ID, path);
+    private static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(RetroConsoleMedia.MOD_ID, path);
     }
 
     public enum Mode { TOGGLE, PULSE, PROXIMITY }
     public enum Action { ACTIVATE, TOGGLE, PULSE, PROXIMITY, UNLINK }
     public enum Availability { READY, UNLOADED, OTHER_WORLD, MISSING }
 
-    public record Link(UUID id, ResourceLocation dimension, BlockPos pos) {}
+    public record Link(UUID id, Identifier dimension, BlockPos pos) {}
 
     public record Entry(UUID id, Availability availability, Mode mode, boolean powered) {
         private Entry(FriendlyByteBuf buffer) {

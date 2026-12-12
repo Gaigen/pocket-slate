@@ -1,7 +1,6 @@
 #version 150
 
 uniform sampler2D Sampler0;
-uniform int Filter;
 in vec2 texCoord;
 out vec4 fragColor;
 
@@ -21,15 +20,15 @@ vec3 contrast(vec3 rgb, float scale) {
 
 void main() {
     vec3 rgb = texture(Sampler0, texCoord).rgb;
-    if (Filter == 1) rgb = gray(rgb);
-    else if (Filter == 2) rgb = mix(rgb, sepia(rgb), 0.9);
-    else if (Filter == 3) {
+    if (PHONE_FILTER == 1) rgb = gray(rgb);
+    else if (PHONE_FILTER == 2) rgb = mix(rgb, sepia(rgb), 0.9);
+    else if (PHONE_FILTER == 3) {
         rgb = mix(rgb, sepia(rgb), 0.29);
         rgb = mix(gray(rgb), rgb, 1.34) * 1.05;
-    } else if (Filter == 4) {
+    } else if (PHONE_FILTER == 4) {
         rgb = mix(gray(rgb), rgb, 0.82) * vec3(0.93, 1.02, 1.12) * 1.03;
-    } else if (Filter == 5) rgb = contrast(mix(gray(rgb), rgb, 1.62), 1.12);
-    else if (Filter == 6) rgb = contrast(mix(rgb, sepia(rgb), 0.39), 0.86) * 1.08;
-    else if (Filter == 7) rgb = contrast(gray(rgb), 1.35) * 0.84;
+    } else if (PHONE_FILTER == 5) rgb = contrast(mix(gray(rgb), rgb, 1.62), 1.12);
+    else if (PHONE_FILTER == 6) rgb = contrast(mix(rgb, sepia(rgb), 0.39), 0.86) * 1.08;
+    else if (PHONE_FILTER == 7) rgb = contrast(gray(rgb), 1.35) * 0.84;
     fragColor = vec4(clamp(rgb, 0.0, 1.0), 1.0);
 }

@@ -1,6 +1,6 @@
 package com.retroconsolemedia.client;
 
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -60,7 +60,7 @@ final class PhoneTimer {
     void tick(Minecraft minecraft) {
         if (state != State.RUNNING || remainingMillis() > 0) return;
         state = State.DONE;
-        SystemToast.addOrUpdate(minecraft.getToasts(), TOAST, PhoneAppScreen.text("clock.timer"),
+        SystemToast.addOrUpdate(minecraft.getToastManager(), TOAST, PhoneAppScreen.text("clock.timer"),
                 PhoneAppScreen.text("clock.finished"));
         if (!customSound) minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 1));
     }

@@ -1,7 +1,7 @@
 package com.retroconsolemedia.client;
 
 import com.retroconsolemedia.api.client.PhoneAppContext;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 
@@ -77,10 +77,10 @@ abstract class PhoneListScreen extends PhoneAppScreen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        super.renderBackground(graphics, mouseX, mouseY, delta);
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        super.extractBackground(graphics, mouseX, mouseY, delta);
         if (empty) {
-            graphics.drawWordWrap(font, text(emptyMessage()), left() + 5, rowsTop() + 8, contentWidth() - 10, palette().mutedText());
+            graphics.textWithWordWrap(font, text(emptyMessage()), left() + 5, rowsTop() + 8, contentWidth() - 10, palette().mutedText());
         }
     }
 
@@ -100,7 +100,7 @@ abstract class PhoneListScreen extends PhoneAppScreen {
         }
 
         @Override
-        protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
             int x = getX();
             int y = getY();
             boolean highlighted = active && isHoveredOrFocused();
@@ -110,11 +110,11 @@ abstract class PhoneListScreen extends PhoneAppScreen {
             int start = x + (cards ? 8 : 4);
             int labelY = y + (row.detail() == null ? (height - 8) / 2 : 4);
             int available = width - (active && cards ? 23 : 12);
-            graphics.drawString(font, fit(row.label(), available), start, labelY, palette().text(), false);
+            graphics.text(font, fit(row.label(), available), start, labelY, palette().text(), false);
             if (row.detail() != null) {
-                graphics.drawString(font, fit(row.detail(), available), start, labelY + 11, palette().mutedText(), false);
+                graphics.text(font, fit(row.detail(), available), start, labelY + 11, palette().mutedText(), false);
             }
-            if (active && cards) graphics.drawString(font, "›", x + width - 12, y + (height - 8) / 2, palette().mutedText(), false);
+            if (active && cards) graphics.text(font, "›", x + width - 12, y + (height - 8) / 2, palette().mutedText(), false);
         }
     }
 }

@@ -2,7 +2,7 @@ name: Build and publish release
 
 on:
   push:
-    tags: ['v*']
+    tags: ['v*-mc26.1.2']
 
 permissions:
   contents: write
@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
           cache: gradle
       - name: Validate release version
         id: version
@@ -27,7 +27,7 @@ jobs:
           version=$(sed -n 's/^mod_version=//p' gradle.properties)
           minecraft=$(sed -n 's/^minecraft_version=//p' gradle.properties)
           test -n "$version" && test -n "$minecraft"
-          test "$GITHUB_REF_NAME" = "v$version"
+          test "$GITHUB_REF_NAME" = "v$version-mc$minecraft"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "minecraft=$minecraft" >> "$GITHUB_OUTPUT"
       - name: Download the matching Inlay Web builds
@@ -38,7 +38,7 @@ jobs:
         run: |
           version=$(sed -n 's/^web_version=//p' gradle.properties)
           test -n "$version"
-          gh release download "v$version" --repo Gaigen/inlay-web \
+          gh release download "v$version-mc$MINECRAFT" --repo Gaigen/inlay-web \
             --pattern "inlay-web-$version+$MINECRAFT-fabric.jar" \
             --pattern "inlay-web-$version+$MINECRAFT-neoforge.jar" \
             --dir "$RUNNER_TEMP/inlay-web"
@@ -49,7 +49,7 @@ jobs:
           MINECRAFT: ${{ steps.version.outputs.minecraft }}
         run: |
           inlay="$RUNNER_TEMP/inlay-web/inlay-web-$INLAY_VERSION+$MINECRAFT"
-          ./gradlew --no-daemon remapJar "-PwebJar=$inlay-fabric.jar"
+          ./gradlew --no-daemon jar "-PwebJar=$inlay-fabric.jar"
           ./gradlew --no-daemon -p neoforge jar "-PwebJar=$inlay-neoforge.jar"
       - name: Publish both loaders
         shell: bash
@@ -66,6 +66,6 @@ jobs:
             gh release upload "$GITHUB_REF_NAME" "$fabric" "$neoforge" SHA256SUMS.txt --clobber
           else
             gh release create "$GITHUB_REF_NAME" "$fabric" "$neoforge" SHA256SUMS.txt \
-              --verify-tag --latest --title "Pocket Slate $VERSION" \
+              --verify-tag --latest --title "Pocket Slate $VERSION ($MINECRAFT)" \
               --notes-from-tag
           fi

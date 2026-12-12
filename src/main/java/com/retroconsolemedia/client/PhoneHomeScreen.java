@@ -5,11 +5,11 @@ import com.retroconsolemedia.api.client.PhoneApp;
 import com.retroconsolemedia.api.client.PhoneOrientation;
 import com.retroconsolemedia.client.PhoneHomeLayout.WidgetSize;
 import com.retroconsolemedia.client.PhonePreferences.EditResult;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 
 import java.util.List;
@@ -76,7 +76,7 @@ final class PhoneHomeScreen extends PhonePanelScreen {
         int drawerX = panelX + 12 + PhoneHomeLayout.DOCK_SLOTS * dockWidth;
         var drawer = new PhoneTileButton(this, drawerX, dockY() + 2, dockWidth, 32,
                 Component.translatable("screen.retroconsole_media.home.all"),
-                ResourceLocation.fromNamespaceAndPath(RetroConsoleMedia.MOD_ID, "textures/gui/phone/apps.png"),
+                Identifier.fromNamespaceAndPath(RetroConsoleMedia.MOD_ID, "textures/gui/phone/apps.png"),
                 () -> minecraft.setScreen(new PhoneScreen(this, apps, widgets, -1)));
         drawer.active = !editing;
         addRenderableWidget(drawer);
@@ -172,12 +172,12 @@ final class PhoneHomeScreen extends PhonePanelScreen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        super.renderBackground(graphics, mouseX, mouseY, delta);
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        super.extractBackground(graphics, mouseX, mouseY, delta);
         Component header = editing
                 ? Component.translatable("screen.retroconsole_media.home.edit")
                 : PhoneTile.clockTime();
-        graphics.drawString(font, header, panelX + 12, panelY + 14, theme().home().text());
+        graphics.text(font, header, panelX + 12, panelY + 14, theme().home().text());
         if (!editing) {
             var held = PhoneAppScreen.text("held.current", PhoneHeldDisplay.currentAppLabel());
             float scale = 0.83f;
@@ -185,11 +185,11 @@ final class PhoneHomeScreen extends PhonePanelScreen {
             String label = held.getString();
             if (font.width(label) > width) label = font.plainSubstrByWidth(label, width - font.width("…")) + "…";
             var pose = graphics.pose();
-            pose.pushPose();
-            pose.translate(panelX + 12, panelY + 23, 0);
-            pose.scale(scale, scale, 1);
-            graphics.drawString(font, label, 0, 0, theme().home().mutedText(), false);
-            pose.popPose();
+            pose.pushMatrix();
+            pose.translate(panelX + 12, panelY + 23);
+            pose.scale(scale, scale);
+            graphics.text(font, label, 0, 0, theme().home().mutedText(), false);
+            pose.popMatrix();
         }
         int y = dockY();
         int left = panelX + 10;
@@ -199,23 +199,23 @@ final class PhoneHomeScreen extends PhonePanelScreen {
     }
 
     private final class IconButton extends Button {
-        private final ResourceLocation texture;
+        private final Identifier texture;
 
         IconButton(int x, int y, int size, String label, String icon, Runnable action) {
             super(x, y, size, size, Component.translatable("screen.retroconsole_media." + label),
                     button -> action.run(), DEFAULT_NARRATION);
-            texture = ResourceLocation.fromNamespaceAndPath(RetroConsoleMedia.MOD_ID, "textures/gui/phone/" + icon + ".png");
+            texture = Identifier.fromNamespaceAndPath(RetroConsoleMedia.MOD_ID, "textures/gui/phone/" + icon + ".png");
             setTooltip(Tooltip.create(getMessage()));
         }
 
         @Override
-        protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
             int x = getX();
             int y = getY();
             boolean highlighted = active && isHoveredOrFocused();
             if (highlighted) graphics.fill(x, y, x + width, y + height, theme().home().card());
             int size = 13;
-            graphics.blit(texture, x + (width - size) / 2, y + (height - size) / 2, size, size, 0, 0, 16, 16, 16, 16);
+            PhoneDraw.blit(graphics, texture, x + (width - size) / 2, y + (height - size) / 2, size, size, 0, 0, 16, 16, 16, 16);
         }
     }
 }

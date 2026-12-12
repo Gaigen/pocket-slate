@@ -3,7 +3,7 @@ package com.retroconsolemedia.api.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 /** An app that can keep running while its handset is held in the world. */
@@ -26,12 +26,12 @@ public interface PhoneHeldApp {
     default void close(Minecraft minecraft) {}
 
     /** A live texture, or a status to show while the app has no frame to draw. */
-    record Frame(ResourceLocation texture, float aspect, Component status, boolean flippedY) {
-        public Frame(ResourceLocation texture, float aspect, Component status) {
+    record Frame(Identifier texture, float aspect, Component status, boolean flippedY) {
+        public Frame(Identifier texture, float aspect, Component status) {
             this(texture, aspect, status, false);
         }
 
-        public Frame(ResourceLocation texture, float aspect) {
+        public Frame(Identifier texture, float aspect) {
             this(texture, aspect, null);
         }
 

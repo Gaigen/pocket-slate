@@ -2,7 +2,7 @@ package com.retroconsolemedia.client;
 
 import com.retroconsolemedia.api.client.PhoneAppContext;
 import com.retroconsolemedia.client.PhonePhotos.Photo;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 final class PhonePhotoScreen extends PhoneAppScreen {
@@ -26,8 +26,8 @@ final class PhonePhotoScreen extends PhoneAppScreen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        super.renderBackground(graphics, mouseX, mouseY, delta);
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        super.extractBackground(graphics, mouseX, mouseY, delta);
         int available = bottom() - top() - 23;
         int center = panelX + panelWidth / 2;
         var preview = photos.preview(minecraft, photo);

@@ -17,9 +17,9 @@
     ]
   },
   "depends": {
-    "fabricloader": ">=0.16.0",
-    "minecraft": "1.21.1",
-    "java": ">=21",
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.1.2",
+    "java": ">=25",
     "fabric-api": "*"
   },
   "suggests": {
@@ -28,6 +28,7 @@
   "breaks": {
     "retroconsole_web": "<0.1.0-probe.11"
   },
+  "accessWidener": "retroconsole_media.classtweaker",
   "mixins": [
     "retroconsole_media.mixins.json"
   ]

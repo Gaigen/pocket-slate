@@ -1,6 +1,6 @@
 # Pocket Slate Add-on API v1
 
-The v1 contract starts with Pocket Slate `0.1.0-chromium.28` for Minecraft 1.21.1. Within this Minecraft version, compatibility updates will keep the documented public entrypoints and method signatures. Add-ons call the public types in `com.retroconsolemedia.api.client` and the NeoForge registration event in `com.retroconsolemedia.api.neoforge`. Other Pocket Slate packages are implementation details.
+The v1 contract starts with Pocket Slate `0.1.0-chromium.34` for Minecraft 26.1.2. Within this Minecraft version, compatibility updates will keep the documented public entrypoints and method signatures. Add-ons call the public types in `com.retroconsolemedia.api.client` and the NeoForge registration event in `com.retroconsolemedia.api.neoforge`. Other Pocket Slate packages are implementation details.
 
 ## Apps and widgets
 

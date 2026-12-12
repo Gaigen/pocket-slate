@@ -2,7 +2,7 @@ package com.retroconsolemedia.client;
 
 import com.retroconsolemedia.api.client.PhoneAppContext;
 import com.retroconsolemedia.remote.PhoneRemote;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -91,8 +91,8 @@ final class PhoneRemoteScreen extends PhoneListScreen {
         }
 
         @Override
-        public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-            super.renderBackground(graphics, mouseX, mouseY, delta);
+        public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+            super.extractBackground(graphics, mouseX, mouseY, delta);
             var device = device();
             if (device == null) return;
             int center = panelX + panelWidth / 2;

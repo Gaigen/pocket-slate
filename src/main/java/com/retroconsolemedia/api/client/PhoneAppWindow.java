@@ -1,21 +1,21 @@
 package com.retroconsolemedia.api.client;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** The display area and handset used by the launcher that opened an app. */
 public interface PhoneAppWindow {
     Bounds viewport(int screenWidth, int screenHeight);
 
-    void draw(GuiGraphics graphics, int screenWidth, int screenHeight);
+    void draw(GuiGraphicsExtractor graphics, int screenWidth, int screenHeight);
 
     /** Draws the launcher's own handset around the glass. Returns false while its frame loads. */
-    default boolean drawLauncher(GuiGraphics graphics, int screenWidth, int screenHeight) {
+    default boolean drawLauncher(GuiGraphicsExtractor graphics, int screenWidth, int screenHeight) {
         draw(graphics, screenWidth, screenHeight);
         return true;
     }
 
     /** Draws the shared handset, status bar and home indicator around {@link #viewport}. */
-    default boolean drawAppLayout(GuiGraphics graphics, int screenWidth, int screenHeight) {
+    default boolean drawAppLayout(GuiGraphicsExtractor graphics, int screenWidth, int screenHeight) {
         return drawLauncher(graphics, screenWidth, screenHeight);
     }
 

@@ -3,7 +3,7 @@ package com.retroconsolemedia;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -30,7 +30,7 @@ public final class PhoneSharing {
             if (!network.canSend(player, Audience.TYPE)) continue;
             boolean listening = player.isAlive() && !player.isSpectator()
                     && (isPhone(player.getMainHandItem()) || isPhone(player.getOffhandItem()))
-                    && player.serverLevel().players().stream().anyMatch(viewer -> nearby(player, viewer)
+                    && player.level().players().stream().anyMatch(viewer -> nearby(player, viewer)
                             && network.canSend(viewer, Display.TYPE));
             if (listening) network.send(player, new Audience());
         }
@@ -41,9 +41,9 @@ public final class PhoneSharing {
                 || upload.image[0] != (byte) 0xff || upload.image[1] != (byte) 0xd8
                 || !holds(owner, upload.hand, upload.handset)) return;
         var budget = BUDGETS.computeIfAbsent(owner, ignored -> new Budget());
-        if (!budget.frame(owner.server.getTickCount())) return;
+        if (!budget.frame(owner.level().getServer().getTickCount())) return;
         var display = new Display(owner.getUUID(), upload.handset, upload.image);
-        for (var viewer : owner.serverLevel().players()) {
+        for (var viewer : owner.level().players()) {
             if (nearby(owner, viewer) && network.canSend(viewer, Display.TYPE)) network.send(viewer, display);
         }
     }
@@ -51,9 +51,9 @@ public final class PhoneSharing {
     public static void note(ServerPlayer owner, Note note) {
         if (note.pitch < 60 || note.pitch > 72 || !holds(owner, note.hand, note.handset)) return;
         var budget = BUDGETS.computeIfAbsent(owner, ignored -> new Budget());
-        if (!budget.note(owner.server.getTickCount())) return;
+        if (!budget.note(owner.level().getServer().getTickCount())) return;
         float pitch = (float) Math.pow(2, (note.pitch - 66) / 12.0);
-        owner.serverLevel().playSound(owner, owner.getX(), owner.getY() + 1.2, owner.getZ(),
+        owner.level().playSound(owner, owner.getX(), owner.getY() + 1.2, owner.getZ(),
                 SoundEvents.NOTE_BLOCK_HARP.value(), SoundSource.PLAYERS, .85f, pitch);
     }
 
@@ -71,7 +71,7 @@ public final class PhoneSharing {
     }
 
     private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> id(String key) {
-        return new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(RetroConsoleMedia.MOD_ID, key));
+        return new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(RetroConsoleMedia.MOD_ID, key));
     }
 
     private static final class Budget {

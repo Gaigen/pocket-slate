@@ -4,7 +4,8 @@ import com.retroconsolemedia.api.client.PhoneAppContext;
 import com.retroconsolemedia.api.client.PhoneAppWindow;
 import net.minecraft.world.InteractionHand;
 import com.retroconsolemedia.api.client.PhoneOrientation;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
@@ -87,15 +88,15 @@ public final class PhoneCameraScreen extends Screen implements PhoneOverlayScree
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         var palette = context.theme().display();
         int colour = palette.text();
         int ink = palette.background() & 0x00FFFFFF | 0xD9000000;
         graphics.fill(0, 0, width, 22, ink);
         graphics.fill(0, height - 47, width, height, ink);
         var hint = status == null ? PhoneAppScreen.text("camera.aim") : status;
-        graphics.drawCenteredString(font, title, width / 2, 8, colour);
-        graphics.drawCenteredString(font, hint, width / 2, height - 43, colour);
+        graphics.centeredText(font, title, width / 2, 8, colour);
+        graphics.centeredText(font, hint, width / 2, height - 43, colour);
 
         var frame = frame();
         int left = frame.x();
@@ -119,20 +120,22 @@ public final class PhoneCameraScreen extends Screen implements PhoneOverlayScree
     }
 
     @Override
-    public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
-        if (super.mouseDragged(x, y, button, dx, dy)) return true;
+    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        int button = event.button();
+        if (super.mouseDragged(event, dx, dy)) return true;
         if (button != 0 || saving || minecraft.player == null) return false;
         minecraft.player.turn(dx * 3.2, dy * 3.2);
         return true;
     }
 
     @Override
-    public boolean keyPressed(int key, int scanCode, int modifiers) {
+    public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+        int key = event.key(), modifiers = event.modifiers();
         if (key == GLFW.GLFW_KEY_ENTER && !saving && minecraft.level != null) {
             takePhoto();
             return true;
         }
-        return super.keyPressed(key, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 
     @Override
@@ -160,7 +163,7 @@ public final class PhoneCameraScreen extends Screen implements PhoneOverlayScree
         }
 
         @Override
-        protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
             var theme = context.theme();
             var palette = theme.display();
             boolean highlighted = active && isHoveredOrFocused();
@@ -169,7 +172,7 @@ public final class PhoneCameraScreen extends Screen implements PhoneOverlayScree
                     : (highlighted ? palette.subdued() : palette.card());
             int text = primary && active ? theme.primary().text() : (active ? palette.text() : palette.mutedText());
             PhoneTileButton.drawRoundedRect(graphics, getX(), getY(), width, height, fill);
-            graphics.drawString(font, getMessage(), getX() + (width - font.width(getMessage())) / 2, getY() + 7, text, false);
+            graphics.text(font, getMessage(), getX() + (width - font.width(getMessage())) / 2, getY() + 7, text, false);
         }
     }
 }

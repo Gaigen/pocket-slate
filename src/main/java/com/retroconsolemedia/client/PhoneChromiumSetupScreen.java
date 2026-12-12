@@ -3,7 +3,7 @@ package com.retroconsolemedia.client;
 import com.retroconsolemedia.PhoneItem;
 import com.retroconsolemedia.api.client.PhoneOrientation;
 import com.retroconsoleweb.ChromiumRuntime;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -68,28 +68,28 @@ final class PhoneChromiumSetupScreen extends PhonePanelScreen implements PhoneOv
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        super.render(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
         var progress = ChromiumRuntime.status();
         var colours = theme().home();
         switch (progress.state()) {
             case WAITING -> {
-                graphics.drawWordWrap(font, text("description"), contentX, contentY, contentWidth, colours.text());
-                graphics.drawString(font, text("size", megabytes(progress.total())),
+                graphics.textWithWordWrap(font, text("description"), contentX, contentY, contentWidth, colours.text());
+                graphics.text(font, text("size", megabytes(progress.total())),
                         contentX, contentY + 33, colours.mutedText(), false);
             }
             case DOWNLOADING, EXTRACTING -> {
                 boolean extracting = progress.state() == ChromiumRuntime.State.EXTRACTING;
-                graphics.drawString(font, text(extracting ? "extracting" : "progress"),
+                graphics.text(font, text(extracting ? "extracting" : "progress"),
                         contentX, contentY, colours.text(), false);
                 int barY = contentY + 17;
                 graphics.fill(contentX, barY, contentX + contentWidth, barY + 5, colours.card());
                 int filled = (int) (contentWidth * progress.received() / progress.total());
                 graphics.fill(contentX, barY, contentX + filled, barY + 5, theme().primary().focus());
-                graphics.drawString(font, text("received", megabytes(progress.received()), megabytes(progress.total())),
+                graphics.text(font, text("received", megabytes(progress.received()), megabytes(progress.total())),
                         contentX, barY + 12, colours.mutedText(), false);
             }
-            case FAILED -> graphics.drawWordWrap(font, text("failed"), contentX, contentY, contentWidth, colours.text());
+            case FAILED -> graphics.textWithWordWrap(font, text("failed"), contentX, contentY, contentWidth, colours.text());
             default -> { }
         }
     }

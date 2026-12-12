@@ -1,7 +1,9 @@
 package com.retroconsolemedia.api.client;
 
 import com.retroconsolemedia.client.PhoneHeldPointer;
-import net.minecraft.resources.ResourceLocation;
+import com.retroconsolemedia.client.RetroConsoleMediaClient;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 
@@ -18,11 +20,21 @@ public interface PhoneAppView {
     default boolean drawsHeldPanel() { return false; }
 
     /** Panel texture with a bottom-left origin, or null until the first frame is ready. */
-    default ResourceLocation heldPanelTexture() { return null; }
+    default Identifier heldPanelTexture() { return null; }
 
     /** Creates a pointer that is projected onto the glass only for matching phone stacks. */
     static Pointer createPointer(Predicate<ItemStack> matches) {
-        return new PhoneHeldPointer(matches, false);
+        return createPointer(matches, false);
+    }
+
+    /** Creates a pointer with the optional menu button drawn over a running app. */
+    static Pointer createPointer(Predicate<ItemStack> matches, boolean menuButton) {
+        return new PhoneHeldPointer(matches, menuButton);
+    }
+
+    /** Tests the configured key for switching an expanded app to the held model. */
+    static boolean isHeldControlKey(KeyEvent event) {
+        return RetroConsoleMediaClient.HELD_POINTER.matches(event);
     }
 
     interface Pointer {
@@ -33,6 +45,9 @@ public interface PhoneAppView {
 
         /** Clears the projection. Call when the screen closes or is initialized again. */
         void reset();
+
+        /** Tests the same menu button that is drawn over the held app. */
+        default boolean hitsMenuButton(double x, double y, int guiWidth, int guiHeight) { return false; }
     }
 
     /** Coordinates are normalized. The top left of the glass is (0, 0). */

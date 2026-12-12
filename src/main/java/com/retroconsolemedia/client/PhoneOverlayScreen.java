@@ -3,7 +3,7 @@ package com.retroconsolemedia.client;
 import com.retroconsolemedia.api.client.PhoneAppView;
 import com.retroconsolemedia.api.client.PhoneHandset;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** Supplies rendering and grip behavior for a phone screen. */
 public interface PhoneOverlayScreen extends PhoneAppView {
@@ -17,7 +17,7 @@ public interface PhoneOverlayScreen extends PhoneAppView {
     default boolean drawsHeldPanel() { return false; }
 
     /** OpenGL texture with its origin at the bottom left. */
-    default ResourceLocation heldPanelTexture() { return null; }
+    default Identifier heldPanelTexture() { return null; }
 
     static boolean showsHeldDisplay(Minecraft game) {
         return game.screen == null || game.screen instanceof PhoneAppView phone && !phone.hidesHandsAndHud();

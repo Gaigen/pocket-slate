@@ -727,7 +727,7 @@ html #phone-home-lab .phl-game-status:not(:empty) {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, var(--shade), transparent 49%, #101916a8);
+    background: linear-gradient(180deg, var(--shade), #10191645 47%, #101916a8);
     opacity: .82;
     pointer-events: none;
   }
@@ -791,7 +791,11 @@ html #phone-home-lab .phl-game-status:not(:empty) {
     letter-spacing: -.025em;
   }
 
-  #phone-home-lab .phl-grid .phl-app { text-shadow: 0 1px 4px #101510; }
+  #phone-home-lab .phl-grid .phl-app { font-weight: 600; }
+  #phone-home-lab[data-game-in-hand] .phl-grid .phl-app {
+    font-size: 13px;
+    font-weight: 700;
+  }
 
   #phone-home-lab .phl-icon {
     display: grid;
@@ -803,7 +807,7 @@ html #phone-home-lab .phl-game-status:not(:empty) {
   }
 
   #phone-home-lab .phl-icon svg { width: 19px; height: 19px; stroke-width: 1.8; }
-  #phone-home-lab[data-game-held] .phl-icon svg { stroke-width: 2.15; }
+  #phone-home-lab[data-game-in-hand] .phl-icon svg { stroke-width: 2.2; }
   #phone-home-lab .phl-icon-notes { color: #422f1b; background: #efd89c; }
   #phone-home-lab .phl-icon-camera { color: #e5f0e2; background: #3c5447; }
   #phone-home-lab .phl-icon-gallery { color: #253f38; background: #abd0bd; }
@@ -1251,7 +1255,7 @@ html #phone-home-lab .phl-game-status:not(:empty) {
     border-radius: 5px;
     color: #f0f7e9;
     background: transparent;
-    text-shadow: 0 1px 3px #101813;
+    font-weight: 600;
     font-size: 11px;
   }
   #phone-home-lab .phl-edit-entry svg { width: 13px; height: 13px; }
@@ -1602,9 +1606,9 @@ html #phone-home-lab .phl-game-status:not(:empty) {
 
   #phone-home-lab[data-orientation="landscape"] .phl-calculator-page { padding-bottom: 25px; }
   #phone-home-lab[data-orientation="landscape"] .phl-calculator-page header { margin-bottom: 5px; padding-bottom: 0; }
-  #phone-home-lab[data-orientation="landscape"] .phl-calculator { grid-template: auto / minmax(0, 1fr) minmax(161px, 1.6fr); }
-  #phone-home-lab[data-orientation="landscape"] .phl-calc-keys { gap: 4px; }
-  #phone-home-lab[data-orientation="landscape"] .phl-calc-keys button { min-height: 34px; }
+  #phone-home-lab[data-orientation="landscape"] .phl-calculator { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(161px, 1.6fr); }
+  #phone-home-lab[data-orientation="landscape"] .phl-calc-keys { grid-template-rows: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  #phone-home-lab[data-orientation="landscape"] .phl-calc-keys button { min-height: 0; }
   #phone-home-lab[data-orientation="landscape"] .phl-home[data-editing="true"] .phl-app .phl-icon { width: 20px; height: 20px; }
   #phone-home-lab[data-orientation="landscape"] .phl-edit-bar button { min-height: 36px; }
 
@@ -5119,7 +5123,7 @@ html #phone-home-lab .phl-game-status:not(:empty) {
   window.addEventListener("phone-held", ({ detail }) => {
     delete root.dataset.appFrame;
     syncOrientation(detail.landscape);
-    showHeldDisplay(true);
+    showHeldDisplay(!detail.interactive, detail.interactive);
     acknowledgeLayout("held.ready", detail.layoutId);
     syncCameraLayout();
     pollNative();

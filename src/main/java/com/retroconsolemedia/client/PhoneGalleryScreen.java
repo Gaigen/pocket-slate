@@ -3,7 +3,7 @@ package com.retroconsolemedia.client;
 import com.retroconsolemedia.api.client.PhoneAppContext;
 import com.retroconsolemedia.api.client.PhoneOrientation;
 import com.retroconsolemedia.client.PhonePhotos.Photo;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
@@ -69,10 +69,10 @@ final class PhoneGalleryScreen extends PhoneAppScreen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        super.renderBackground(graphics, mouseX, mouseY, delta);
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        super.extractBackground(graphics, mouseX, mouseY, delta);
         if (empty) {
-            graphics.drawWordWrap(font, text("gallery.empty"), left() + 4, top() + 6, contentWidth() - 8, palette().mutedText());
+            graphics.textWithWordWrap(font, text("gallery.empty"), left() + 4, top() + 6, contentWidth() - 8, palette().mutedText());
         }
         if (pageCount > 1) {
             centered(graphics, Component.literal((page + 1) + " / " + pageCount), panelX + panelWidth / 2,
@@ -91,7 +91,7 @@ final class PhoneGalleryScreen extends PhoneAppScreen {
         }
 
         @Override
-        protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
             int band = isHoveredOrFocused() ? theme().primary().focus() : palette().card();
             shape(graphics, getX(), getY(), width, height, band);
             var preview = photos.preview(minecraft, photo);

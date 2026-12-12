@@ -2,7 +2,7 @@ package com.retroconsolemedia.client;
 
 import com.retroconsolemedia.api.client.PhoneAppContext;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
@@ -48,8 +48,11 @@ final class PhoneClockScreen extends PhoneAppScreen {
 
     private EditBox timeField(String key, int x, int width, String value, Consumer<String> change) {
         var field = input(key, x, fieldY(), width, 2, value);
-        field.setFilter(candidate -> candidate.chars().allMatch(c -> c >= '0' && c <= '9'));
-        field.setResponder(change);
+        field.setResponder(candidate -> {
+            String digits = candidate.replaceAll("[^0-9]", "");
+            if (candidate.equals(digits)) change.accept(digits);
+            else field.setValue(digits);
+        });
         return field;
     }
 
@@ -96,14 +99,14 @@ final class PhoneClockScreen extends PhoneAppScreen {
 
     static Component worldTime(Minecraft minecraft) {
         if (minecraft.level == null) return Component.literal("—");
-        long ticks = Math.floorMod(Math.floorMod(minecraft.level.getDayTime(), 24000L) + 6000L, 24000L);
+        long ticks = Math.floorMod(Math.floorMod(minecraft.level.getDefaultClockTime(), 24000L) + 6000L, 24000L);
         long minutes = ticks * 60 / 1000;
         return Component.literal(String.format(Locale.ROOT, "%02d:%02d", minutes / 60, minutes % 60));
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        super.renderBackground(graphics, mouseX, mouseY, delta);
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        super.extractBackground(graphics, mouseX, mouseY, delta);
         int center = panelX + panelWidth / 2;
         int half = (contentWidth() - 6) / 2;
         timeCard(graphics, left(), half, text("clock.local_label"), PhoneTile.clockTime());
@@ -122,7 +125,7 @@ final class PhoneClockScreen extends PhoneAppScreen {
         centered(graphics, text("clock.seconds"), left() + half + 6 + half / 2, fieldY() - 11, half, 0.9f, palette().mutedText());
     }
 
-    private void timeCard(GuiGraphics graphics, int x, int width, Component label, Component value) {
+    private void timeCard(GuiGraphicsExtractor graphics, int x, int width, Component label, Component value) {
         shape(graphics, x, top(), width, 31, palette().card());
         centered(graphics, label, x + width / 2, top() + 5, width - 8, 0.85f, palette().mutedText());
         centered(graphics, value, x + width / 2, top() + 16, width - 8, 1.15f, palette().text());

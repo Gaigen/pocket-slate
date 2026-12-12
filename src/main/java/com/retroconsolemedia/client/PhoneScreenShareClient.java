@@ -1,28 +1,28 @@
 package com.retroconsolemedia.client;
 
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.ProjectionType;
+import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexSorting;
+import net.minecraft.client.renderer.ProjectionMatrixBuffer;
 import com.retroconsolemedia.PhoneItem;
 import com.retroconsolemedia.PhoneSharing;
 import com.retroconsolemedia.RetroConsoleMedia;
 import com.retroconsolemedia.api.client.PhoneAppView;
 import com.retroconsolemedia.api.client.PhoneAppWindow;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix4f;
-import org.lwjgl.opengl.GL11C;
-import org.lwjgl.opengl.GL30C;
+import java.awt.RenderingHints;
 
 import javax.imageio.ImageIO;
 import javax.imageio.stream.MemoryCacheImageInputStream;
@@ -46,6 +46,8 @@ public final class PhoneScreenShareClient {
     private static Predicate<CustomPacketPayload.Type<?>> supported = ignored -> false;
     private static TextureTarget portraitTarget;
     private static TextureTarget landscapeTarget;
+    private static TextureTarget openedTarget;
+    private static ProjectionMatrixBuffer projectionBuffer;
     private static long audienceUntil;
     private static long nextCapture;
     private static boolean encoding;
@@ -101,27 +103,27 @@ public final class PhoneScreenShareClient {
         int width = wide ? PhoneSharing.EDGE : PhoneSharing.SHORT_EDGE;
         int height = wide ? PhoneSharing.SHORT_EDGE : PhoneSharing.EDGE;
         nextCapture = now + INTERVAL;
-        NativeImage pixels;
-        try {
-            var target = targetFor(wide, width, height);
-            if (bounds == null) drawHeld(game, handset, target, wide);
-            else if (!copyOpened(game, bounds, target)) return;
-            pixels = Screenshot.takeScreenshot(target);
-        } finally {
-            game.getMainRenderTarget().bindWrite(true);
-        }
+        var target = bounds == null ? targetFor(wide, width, height) : copyOpened(game, bounds);
+        if (target == null) return;
+        if (bounds == null) drawHeld(game, handset, target, wide);
 
         encoding = true;
         int connection = generation;
-        CompletableFuture.supplyAsync(() -> encode(pixels), Util.ioPool()).whenComplete((image, failure) ->
-                game.execute(() -> {
-                    encoding = false;
-                    if (connection != generation || image == null || game.player == null
-                            || System.nanoTime() >= audienceUntil || !supported.test(PhoneSharing.Upload.TYPE)
-                            || !id.equals(PhoneItem.handsetId(game.player.getItemInHand(hand)))
-                            || !RetroConsoleMediaClient.sharesDisplay(game, game.player.getItemInHand(hand))) return;
-                    send.accept(new PhoneSharing.Upload(hand, id, image));
-                }));
+        try {
+            Screenshot.takeScreenshot(target, pixels ->
+                    CompletableFuture.supplyAsync(() -> encode(pixels, width, height), Util.ioPool()).whenComplete((image, failure) ->
+                            game.execute(() -> {
+                                encoding = false;
+                                if (connection != generation || image == null || game.player == null
+                                        || System.nanoTime() >= audienceUntil || !supported.test(PhoneSharing.Upload.TYPE)
+                                        || !id.equals(PhoneItem.handsetId(game.player.getItemInHand(hand)))
+                                        || !RetroConsoleMediaClient.sharesDisplay(game, game.player.getItemInHand(hand))) return;
+                                send.accept(new PhoneSharing.Upload(hand, id, image));
+                            })));
+        } catch (RuntimeException error) {
+            encoding = false;
+            throw error;
+        }
     }
 
     private static InteractionHand chooseHand(Player player) {
@@ -134,68 +136,79 @@ public final class PhoneScreenShareClient {
     private static TextureTarget targetFor(boolean wide, int width, int height) {
         var target = wide ? landscapeTarget : portraitTarget;
         if (target != null) return target;
-        target = new TextureTarget(width, height, true, Minecraft.ON_OSX);
-        target.setClearColor(0, 0, 0, 1);
+        target = new TextureTarget("Phone sharing", width, height, true);
         if (wide) landscapeTarget = target;
         else portraitTarget = target;
         return target;
     }
 
     private static void drawHeld(Minecraft game, ItemStack handset, TextureTarget target, boolean wide) {
-        int width = target.viewWidth;
-        int height = target.viewHeight;
-        var savedProjection = new Matrix4f(RenderSystem.getProjectionMatrix());
-        var savedSorting = RenderSystem.getVertexSorting();
-        var savedShader = RenderSystem.getShader();
+        int width = target.width;
+        int height = target.height;
+        if (projectionBuffer == null) projectionBuffer = new ProjectionMatrixBuffer("Phone sharing");
+        var savedProjection = RenderSystem.getProjectionMatrixBuffer();
+        var savedType = RenderSystem.getProjectionType();
+        var previousColor = RenderSystem.outputColorTextureOverride;
+        var previousDepth = RenderSystem.outputDepthTextureOverride;
         var modelView = RenderSystem.getModelViewStack();
+        var storage = game.gameRenderer.getSubmitNodeStorage();
         var buffers = game.renderBuffers().bufferSource();
-        target.clear(Minecraft.ON_OSX);
-        target.bindWrite(true);
-        RenderSystem.disableScissor();
-        RenderSystem.enableDepthTest();
-        RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0, width, height, 0, 1000, 21000),
-                VertexSorting.ORTHOGRAPHIC_Z);
-        modelView.pushMatrix().translation(0, 0, -11000);
-        RenderSystem.applyModelViewMatrix();
-        game.gameRenderer.lightTexture().turnOnLightLayer();
+        var color = target.getColorTexture();
+        var depth = target.getDepthTexture();
+        RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(color, 0xFF000000, depth, 1);
+        modelView.pushMatrix();
         try {
+            RenderSystem.outputColorTextureOverride = target.getColorTextureView();
+            RenderSystem.outputDepthTextureOverride = target.getDepthTextureView();
+            RenderSystem.setProjectionMatrix(projectionBuffer.getBuffer(new Matrix4f().setOrtho(0, width, height, 0, 1000, 21000)),
+                    ProjectionType.ORTHOGRAPHIC);
+            modelView.translation(0, 0, -11000);
             var pose = new PoseStack();
             pose.scale((float) width / (wide ? PhoneHeldDisplay.GLASS_HEIGHT : PhoneHeldDisplay.GLASS_WIDTH),
                     (float) height / (wide ? PhoneHeldDisplay.GLASS_WIDTH : PhoneHeldDisplay.GLASS_HEIGHT), 1);
-            PhoneHeldDisplay.drawGlass(game, handset, pose, buffers, false);
+            PhoneHeldDisplay.drawGlass(game, handset, pose, storage, false);
+            game.gameRenderer.getFeatureRenderDispatcher().renderAllFeatures();
             buffers.endBatch();
         } finally {
-            game.gameRenderer.lightTexture().turnOffLightLayer();
+            storage.clear();
             modelView.popMatrix();
-            RenderSystem.applyModelViewMatrix();
-            RenderSystem.setProjectionMatrix(savedProjection, savedSorting);
-            RenderSystem.setShader(() -> savedShader);
+            RenderSystem.setProjectionMatrix(savedProjection, savedType);
+            RenderSystem.outputColorTextureOverride = previousColor;
+            RenderSystem.outputDepthTextureOverride = previousDepth;
         }
     }
 
-    private static boolean copyOpened(Minecraft game, PhoneAppWindow.Bounds bounds, TextureTarget target) {
+    private static TextureTarget copyOpened(Minecraft game, PhoneAppWindow.Bounds bounds) {
         var main = game.getMainRenderTarget();
         double scale = game.getWindow().getGuiScale();
         int left = (int) Math.ceil(bounds.x() * scale);
         int right = (int) Math.floor(bounds.right() * scale);
         int top = (int) Math.ceil(bounds.y() * scale);
         int bottom = (int) Math.floor(bounds.bottom() * scale);
-        if (left < 0 || top < 0 || right > main.viewWidth || bottom > main.viewHeight || right <= left || bottom <= top) {
-            return false;
-        }
-        RenderSystem.disableScissor();
-        GlStateManager._glBindFramebuffer(GL30C.GL_READ_FRAMEBUFFER, main.frameBufferId);
-        GlStateManager._glBindFramebuffer(GL30C.GL_DRAW_FRAMEBUFFER, target.frameBufferId);
-        GL30C.glBlitFramebuffer(left, main.viewHeight - bottom, right, main.viewHeight - top,
-                0, 0, target.viewWidth, target.viewHeight, GL11C.GL_COLOR_BUFFER_BIT, GL11C.GL_LINEAR);
-        return true;
+        if (left < 0 || top < 0 || right > main.width || bottom > main.height || right <= left || bottom <= top) return null;
+        int width = right - left;
+        int height = bottom - top;
+        if (openedTarget == null) openedTarget = new TextureTarget("Opened phone sharing", width, height, false);
+        else if (openedTarget.width != width || openedTarget.height != height) openedTarget.resize(width, height);
+        RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(main.getColorTexture(), openedTarget.getColorTexture(),
+                0, 0, 0, left, main.height - bottom, width, height);
+        return openedTarget;
     }
 
-    private static byte[] encode(NativeImage frame) {
+    private static byte[] encode(NativeImage frame, int width, int height) {
         try (frame; var out = new ByteArrayOutputStream()) {
             var rgb = new BufferedImage(frame.getWidth(), frame.getHeight(), BufferedImage.TYPE_INT_RGB);
-            for (int y = 0; y < rgb.getHeight(); y++) {
-                for (int x = 0; x < rgb.getWidth(); x++) rgb.setRGB(x, y, swapRedBlue(frame.getPixelRGBA(x, y)));
+            rgb.setRGB(0, 0, rgb.getWidth(), rgb.getHeight(), frame.getPixels(), 0, rgb.getWidth());
+            if (rgb.getWidth() != width || rgb.getHeight() != height) {
+                var resized = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+                var graphics = resized.createGraphics();
+                try {
+                    graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                    graphics.drawImage(rgb, 0, 0, width, height, null);
+                } finally {
+                    graphics.dispose();
+                }
+                rgb = resized;
             }
             if (!ImageIO.write(rgb, "JPEG", out) || out.size() > PhoneSharing.MAX_BYTES) return null;
             return out.toByteArray();
@@ -255,7 +268,7 @@ public final class PhoneScreenShareClient {
         }
     }
 
-    static ResourceLocation texture(Minecraft game, Player owner, ItemStack phone) {
+    static Identifier texture(Minecraft game, Player owner, ItemStack phone) {
         var id = PhoneItem.handsetId(phone);
         if (game.player == null || id == null || owner.distanceToSqr(game.player) > PhoneSharing.RANGE * PhoneSharing.RANGE) return null;
         var display = DISPLAYS.get(new Key(owner.getUUID(), id));
@@ -285,17 +298,24 @@ public final class PhoneScreenShareClient {
         if (landscapeTarget != null) landscapeTarget.destroyBuffers();
         portraitTarget = null;
         landscapeTarget = null;
-    }
-
-    private static int swapRedBlue(int pixel) {
-        return 0xff000000 | (pixel & 0xff) << 16 | (pixel & 0xff00) | ((pixel >>> 16) & 0xff);
+        if (openedTarget != null) openedTarget.destroyBuffers();
+        openedTarget = null;
+        if (projectionBuffer != null) projectionBuffer.close();
+        projectionBuffer = null;
     }
 
     private record Key(UUID owner, UUID handset) {}
 
+    private static final class RemoteTexture extends DynamicTexture {
+        RemoteTexture(String label, int width, int height) {
+            super(label, width, height, false);
+            sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
+        }
+    }
+
     private static final class Incoming {
         private DynamicTexture texture;
-        private ResourceLocation location;
+        private Identifier location;
         private int width, height;
         private long lastReceived;
         private byte[] pending;
@@ -306,13 +326,14 @@ public final class PhoneScreenShareClient {
                 close(game);
                 width = image.getWidth();
                 height = image.getHeight();
-                texture = new DynamicTexture(width, height, false);
-                location = game.getTextureManager().register("remote_phone", texture);
-                texture.setFilter(true, false);
+                location = Identifier.fromNamespaceAndPath(RetroConsoleMedia.MOD_ID, "remote_phone/" + UUID.randomUUID());
+                var label = location.toString();
+                texture = new RemoteTexture(label, width, height);
+                game.getTextureManager().register(location, texture);
             }
             var pixels = texture.getPixels();
             for (int y = 0; y < height; y++) {
-                for (int x = 0; x < width; x++) pixels.setPixelRGBA(x, y, swapRedBlue(image.getRGB(x, y)));
+                for (int x = 0; x < width; x++) pixels.setPixel(x, y, image.getRGB(x, y));
             }
             texture.upload();
         }

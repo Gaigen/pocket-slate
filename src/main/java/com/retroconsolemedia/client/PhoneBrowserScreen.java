@@ -6,7 +6,9 @@ import com.retroconsolemedia.api.client.PhoneOrientation;
 import com.retroconsoleweb.BrowserSurface;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -127,14 +129,14 @@ final class PhoneBrowserScreen extends Screen implements PhoneOverlayScreen, Pho
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         if (!hasHeldPointer()) graphics.fill(0, 0, width, height, 0x58000000);
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         if (hasHeldPointer()) return;
-        renderBackground(graphics, mouseX, mouseY, delta);
+        extractBackground(graphics, mouseX, mouseY, delta);
         if (layoutReady) {
             PhoneBrowserSession.fitLauncherRaster(surface, canvasWidth, canvasHeight);
             if (cameraShown()) camera.draw(graphics, canvasLeft, canvasTop, canvasWidth, canvasHeight);
@@ -214,17 +216,21 @@ final class PhoneBrowserScreen extends Screen implements PhoneOverlayScreen, Pho
     }
 
     @Override
-    public boolean mouseClicked(double x, double y, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double x = event.x(), y = event.y();
+        int button = event.button();
         var point = point(x, y);
-        if (button != 0 || !point.inside()) return super.mouseClicked(x, y, button);
+        if (button != 0 || !point.inside()) return super.mouseClicked(event, doubleClick);
         mouseDown = true;
         surface.mouse(MouseEvent.MOUSE_PRESSED, point.x(), point.y(), MouseEvent.BUTTON1, InputEvent.BUTTON1_DOWN_MASK);
         return true;
     }
 
     @Override
-    public boolean mouseReleased(double x, double y, int button) {
-        if (button != 0 || !mouseDown) return super.mouseReleased(x, y, button);
+    public boolean mouseReleased(MouseButtonEvent event) {
+        double x = event.x(), y = event.y();
+        int button = event.button();
+        if (button != 0 || !mouseDown) return super.mouseReleased(event);
         mouseDown = false;
         var point = point(x, y);
         surface.mouse(MouseEvent.MOUSE_RELEASED, point.x(), point.y(), MouseEvent.BUTTON1, 0);
@@ -241,9 +247,10 @@ final class PhoneBrowserScreen extends Screen implements PhoneOverlayScreen, Pho
     }
 
     @Override
-    public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
-        if (button != 0 || !mouseDown) return super.mouseDragged(x, y, button, dx, dy);
-        var point = point(x, y);
+    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        int button = event.button();
+        if (button != 0 || !mouseDown) return super.mouseDragged(event, dx, dy);
+        var point = point(event.x(), event.y());
         surface.mouse(MouseEvent.MOUSE_DRAGGED, point.x(), point.y(), MouseEvent.NOBUTTON, InputEvent.BUTTON1_DOWN_MASK);
         return true;
     }
@@ -262,7 +269,8 @@ final class PhoneBrowserScreen extends Screen implements PhoneOverlayScreen, Pho
     }
 
     @Override
-    public boolean keyPressed(int key, int scanCode, int modifiers) {
+    public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+        int key = event.key(), modifiers = event.modifiers();
         if (key == GLFW.GLFW_KEY_ESCAPE) {
             onClose();
             return true;
@@ -282,7 +290,8 @@ final class PhoneBrowserScreen extends Screen implements PhoneOverlayScreen, Pho
     }
 
     @Override
-    public boolean keyReleased(int key, int scanCode, int modifiers) {
+    public boolean keyReleased(net.minecraft.client.input.KeyEvent event) {
+        int key = event.key(), modifiers = event.modifiers();
         if (key >= GLFW.GLFW_KEY_A && key <= GLFW.GLFW_KEY_Z) pianoKeys.clear(key - GLFW.GLFW_KEY_A);
         int javaModifiers = javaModifiers(modifiers);
         if (!sendNavigationKey(key, javaModifiers, false)) {
@@ -292,8 +301,10 @@ final class PhoneBrowserScreen extends Screen implements PhoneOverlayScreen, Pho
     }
 
     @Override
-    public boolean charTyped(char character, int modifiers) {
-        surface.key(KeyEvent.KEY_TYPED, KeyEvent.VK_UNDEFINED, character, javaModifiers(modifiers));
+    public boolean charTyped(CharacterEvent event) {
+        for (char character : event.codepointAsString().toCharArray()) {
+            surface.key(KeyEvent.KEY_TYPED, KeyEvent.VK_UNDEFINED, character, 0);
+        }
         return true;
     }
 

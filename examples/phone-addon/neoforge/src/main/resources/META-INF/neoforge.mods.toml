@@ -13,18 +13,18 @@ displayTest="IGNORE_ALL_VERSION"
 [[dependencies.phone_addon_example]]
 modId="neoforge"
 type="required"
-versionRange="[21.1.215,21.2)"
+versionRange="[26.1.2.124,27)"
 side="CLIENT"
 
 [[dependencies.phone_addon_example]]
 modId="minecraft"
 type="required"
-versionRange="[1.21.1,1.21.2)"
+versionRange="[26.1.2,26.1.3)"
 side="CLIENT"
 
 [[dependencies.phone_addon_example]]
 modId="retroconsole_media"
 type="required"
-versionRange="[0.1.0-chromium.28,)"
+versionRange="[0.1.0-chromium.34,)"
 ordering="AFTER"
 side="CLIENT"

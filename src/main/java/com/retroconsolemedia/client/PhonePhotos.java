@@ -2,14 +2,14 @@ package com.retroconsolemedia.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.retroconsolemedia.RetroConsoleMedia;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.io.IOException;
 import java.nio.file.AtomicMoveNotSupportedException;
@@ -98,15 +98,15 @@ final class PhonePhotos {
         pending = null;
         if (minecraft.screen != capture.screen() || minecraft.level != capture.level()) return;
 
-        NativeImage frame;
         try {
-            frame = Screenshot.takeScreenshot(minecraft.getMainRenderTarget());
+            Screenshot.takeScreenshot(minecraft.getMainRenderTarget(), frame -> saveCapturedFrame(minecraft, capture, frame));
         } catch (RuntimeException error) {
             PhoneApps.LOGGER.warn("Could not capture a phone photo", error);
             capture.result().accept(null);
-            return;
         }
+    }
 
+    private void saveCapturedFrame(Minecraft minecraft, Capture capture, NativeImage frame) {
         CompletableFuture.supplyAsync(() -> saveCapture(frame, capture.framing()), Util.ioPool()).whenComplete((photo, error) ->
                 minecraft.execute(() -> {
                     if (error != null) PhoneApps.LOGGER.warn("Could not save a phone photo", error);
@@ -129,10 +129,10 @@ final class PhonePhotos {
             int width = Math.max(1, Math.round(source.getWidth() * scale));
             int height = Math.max(1, Math.round(source.getHeight() * scale));
             var image = new NativeImage(width, height, false);
-            var id = ResourceLocation.fromNamespaceAndPath(RetroConsoleMedia.MOD_ID, "phone_photo/" + photo.id());
+            var id = Identifier.fromNamespaceAndPath(RetroConsoleMedia.MOD_ID, "phone_photo/" + photo.id());
             try {
                 source.resizeSubRectTo(0, 0, source.getWidth(), source.getHeight(), image);
-                minecraft.getTextureManager().register(id, new DynamicTexture(image));
+                minecraft.getTextureManager().register(id, new DynamicTexture(id::toString, image));
             } catch (RuntimeException error) {
                 image.close();
                 throw error;
@@ -241,20 +241,20 @@ final class PhonePhotos {
         }
     }
 
-    record Preview(ResourceLocation texture, int width, int height) {
-        void draw(GuiGraphics graphics, int x, int y, int boxWidth, int boxHeight, boolean crop) {
+    record Preview(Identifier texture, int width, int height) {
+        void draw(GuiGraphicsExtractor graphics, int x, int y, int boxWidth, int boxHeight, boolean crop) {
             if (boxWidth <= 0 || boxHeight <= 0) return;
             if (crop) {
                 float scale = Math.max((float) boxWidth / width, (float) boxHeight / height);
                 int regionWidth = Math.min(width, Math.max(1, Math.round(boxWidth / scale)));
                 int regionHeight = Math.min(height, Math.max(1, Math.round(boxHeight / scale)));
-                graphics.blit(texture, x, y, boxWidth, boxHeight, (width - regionWidth) / 2f, (height - regionHeight) / 2f,
+                PhoneDraw.blit(graphics, texture, x, y, boxWidth, boxHeight, (width - regionWidth) / 2f, (height - regionHeight) / 2f,
                         regionWidth, regionHeight, width, height);
             } else {
                 float scale = Math.min((float) boxWidth / width, (float) boxHeight / height);
                 int shownWidth = Math.max(1, Math.round(width * scale));
                 int shownHeight = Math.max(1, Math.round(height * scale));
-                graphics.blit(texture, x + (boxWidth - shownWidth) / 2, y + (boxHeight - shownHeight) / 2,
+                PhoneDraw.blit(graphics, texture, x + (boxWidth - shownWidth) / 2, y + (boxHeight - shownHeight) / 2,
                         shownWidth, shownHeight, 0, 0, width, height, width, height);
             }
         }

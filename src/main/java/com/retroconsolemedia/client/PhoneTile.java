@@ -5,7 +5,7 @@ import com.retroconsolemedia.api.client.PhoneAppContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-record PhoneTile(String key, Component label, ResourceLocation icon, Widget widget, PhoneApp app) {
+record PhoneTile(String key, Component label, Identifier icon, Widget widget, PhoneApp app) {
     static final String NOTE_WIDGET = "widget:note";
     static final String WAYPOINT_WIDGET = "widget:waypoint";
     static final String TIMER_WIDGET = "widget:timer";
@@ -28,7 +28,7 @@ record PhoneTile(String key, Component label, ResourceLocation icon, Widget widg
     static boolean isWidgetKey(String key) {
         return switch (key) {
             case "widget:clock", "widget:world_day", NOTE_WIDGET, WAYPOINT_WIDGET, TIMER_WIDGET, PHOTO_WIDGET -> true;
-            default -> key.startsWith("widget:addon:") && ResourceLocation.tryParse(key.substring("widget:addon:".length())) != null;
+            default -> key.startsWith("widget:addon:") && Identifier.tryParse(key.substring("widget:addon:".length())) != null;
         };
     }
 
@@ -88,7 +88,7 @@ record PhoneTile(String key, Component label, ResourceLocation icon, Widget widg
     private static Component worldDay() {
         var level = Minecraft.getInstance().level;
         if (level == null) return Component.literal("—");
-        long day = Math.max(1L, Math.floorDiv(level.getDayTime(), 24000L) + 1);
+        long day = Math.max(1L, Math.floorDiv(level.getDefaultClockTime(), 24000L) + 1);
         return PhoneAppScreen.text("widget.day", day);
     }
 

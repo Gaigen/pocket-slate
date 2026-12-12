@@ -9,7 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -24,14 +24,14 @@ import java.util.function.Function;
 
 final class PhoneApps {
     static final Logger LOGGER = LoggerFactory.getLogger("pocket-slate");
-    private static final Set<ResourceLocation> WIDGET_FAILURES = new HashSet<>();
+    private static final Set<Identifier> WIDGET_FAILURES = new HashSet<>();
 
     private PhoneApps() {}
 
     static Registry load(PhonePreferences preferences, PhoneJournal journal, PhoneTimer timer, PhonePhotos photos,
                          Iterable<RetroConsoleMediaClient.Module> modules) {
-        Map<ResourceLocation, PhoneApp> apps = new LinkedHashMap<>();
-        Map<ResourceLocation, PhoneWidget> widgets = new LinkedHashMap<>();
+        Map<Identifier, PhoneApp> apps = new LinkedHashMap<>();
+        Map<Identifier, PhoneWidget> widgets = new LinkedHashMap<>();
         List<PhoneHeldApp> heldApps = new ArrayList<>();
         add(apps, "notes", context -> new PhoneNotesScreen(context, preferences, journal));
         add(apps, "waypoints", context -> new PhoneWaypointsScreen(context, preferences, journal));
@@ -43,8 +43,8 @@ final class PhoneApps {
         add(apps, "remote", context -> new PhoneRemoteScreen(context, preferences));
 
         for (var module : modules) {
-            Map<ResourceLocation, PhoneApp> pendingApps = new LinkedHashMap<>();
-            Map<ResourceLocation, PhoneWidget> pendingWidgets = new LinkedHashMap<>();
+            Map<Identifier, PhoneApp> pendingApps = new LinkedHashMap<>();
+            Map<Identifier, PhoneWidget> pendingWidgets = new LinkedHashMap<>();
             String provider = module.provider();
             try {
                 var entrypoint = module.entrypoint().get();
@@ -131,9 +131,9 @@ final class PhoneApps {
         }
     }
 
-    private static void add(Map<ResourceLocation, PhoneApp> apps, String name, Function<PhoneAppContext, Screen> open) {
-        var id = ResourceLocation.fromNamespaceAndPath(RetroConsoleMedia.MOD_ID, name);
-        var icon = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "textures/gui/apps/" + name + ".png");
+    private static void add(Map<Identifier, PhoneApp> apps, String name, Function<PhoneAppContext, Screen> open) {
+        var id = Identifier.fromNamespaceAndPath(RetroConsoleMedia.MOD_ID, name);
+        var icon = Identifier.fromNamespaceAndPath(id.getNamespace(), "textures/gui/apps/" + name + ".png");
         apps.put(id, new PhoneApp(id, PhoneAppScreen.text("app." + name), icon, open));
     }
 }

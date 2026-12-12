@@ -9,9 +9,9 @@ import com.retroconsolemedia.api.client.PhoneAppWindow.Bounds;
 import com.retroconsolemedia.api.client.PhoneOrientation;
 import com.retroconsoleweb.BrowserSurface;
 import com.retroconsoleweb.ChromiumRuntime;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -53,6 +53,7 @@ final class PhoneBrowserSession {
     private PhoneTimer.State lastTimer = PhoneTimer.State.IDLE;
     private Handset lastOpened;
     private PendingOpen pending;
+    private PendingHeld pendingHeld;
     private Path page;
     private boolean interactiveRuntime = true;
     private boolean started;
@@ -92,7 +93,9 @@ final class PhoneBrowserSession {
                 boolean showBrowser = renderHeld && hand != null && hand != expandedHand
                         && registry.displayOwner(minecraft, stack) == null
                         && (panelPointer == null || !panelPointer.matches(stack));
-                handset.tick(hand, stack, showBrowser);
+                boolean interactive = minecraft.screen instanceof PhoneBrowserScreen browser
+                        && browser.hasHeldPointer() && browser.uses(handset.surface);
+                handset.tick(hand, stack, showBrowser, interactive);
             }
         }
 
@@ -103,7 +106,10 @@ final class PhoneBrowserSession {
         }
         lastTimer = timer.state();
 
-        if (pending == null) return;
+        if (pending == null) {
+            advanceHeldPointer(minecraft);
+            return;
+        }
         if (player == null || !player.isAlive() || player.isSpectator() || minecraft.screen != null) {
             cancelPending();
             return;
@@ -117,6 +123,7 @@ final class PhoneBrowserSession {
     }
 
     void open(Minecraft minecraft, InteractionHand hand, PhoneHomeScreen nativeHome) {
+        pendingHeld = null;
         if (runtimeNeedsPreparation()) {
             minecraft.setScreen(new PhoneChromiumSetupScreen(nativeHome.orientation, preferences, hand,
                     minecraft.player.getItemInHand(hand), () -> {
@@ -138,7 +145,7 @@ final class PhoneBrowserSession {
         cancelPending();
         pending = new PendingOpen(handset, hand, nativeHome);
         if (!handset.ready() && !handset.failed()) {
-            minecraft.player.displayClientMessage(Component.translatable("screen.retroconsole_media.browser.loading"), true);
+            minecraft.gui.setOverlayMessage(Component.translatable("screen.retroconsole_media.browser.loading"), false);
         }
         advanceOpen(minecraft, minecraft.player.getItemInHand(hand));
     }
@@ -147,7 +154,26 @@ final class PhoneBrowserSession {
         if (pending != null || minecraft.screen != null || !PhoneOverlayScreen.canInteractWithHeldPhone(minecraft)) return;
         var stack = minecraft.player.getMainHandItem();
         var handset = find(stack);
-        if (handset == null || !handset.ready()) return;
+        if (handset == null) return;
+        pendingHeld = new PendingHeld(handset, Util.getMillis() + OPEN_LAYOUT_TIMEOUT_MS);
+        advanceHeldPointer(minecraft);
+    }
+
+    private void advanceHeldPointer(Minecraft minecraft) {
+        var request = pendingHeld;
+        if (request == null) return;
+        if (Util.getMillis() >= request.deadline() || minecraft.screen != null
+                || !PhoneOverlayScreen.canInteractWithHeldPhone(minecraft)) {
+            pendingHeld = null;
+            return;
+        }
+        var stack = minecraft.player.getMainHandItem();
+        var handset = request.handset();
+        if (find(stack) != handset || handset.failed()) {
+            pendingHeld = null;
+            return;
+        }
+        if (!handset.ready()) return;
         var orientation = orientation(stack);
         var home = new PhoneBrowserScreen(handset.surface, handset.camera, orientation,
                 InteractionHand.MAIN_HAND, new PhoneHeldPointer(handset::matches));
@@ -155,14 +181,10 @@ final class PhoneBrowserSession {
                 new PhoneAppChrome(orientation, preferences, handset::drawAppFrame), InteractionHand.MAIN_HAND, true);
         var owner = registry.displayOwner(minecraft, stack);
         var runningApp = registry.resume(minecraft, context, owner);
-        if (runningApp != null) {
-            minecraft.setScreen(runningApp);
-        } else {
-            if (owner != null || !handset.heldLayoutReady || handset.heldOrientation != orientation) return;
-            lastOpened = handset;
-            minecraft.setScreen(home);
-        }
-        cancelPending();
+        if (runningApp == null && (owner != null || !handset.heldLayoutReady || handset.heldOrientation != orientation)) return;
+        pendingHeld = null;
+        if (runningApp == null) lastOpened = handset;
+        minecraft.setScreen(runningApp == null ? home : runningApp);
     }
 
     private void advanceOpen(Minecraft minecraft, ItemStack held) {
@@ -199,7 +221,7 @@ final class PhoneBrowserSession {
     private void showBrowser(Minecraft minecraft, PendingOpen request, PhoneBrowserScreen home) {
         pending = null;
         var handset = request.handset;
-        handset.updateHeld(null);
+        handset.updateHeld(null, false);
         var orientation = home.orientation();
         registry.open(minecraft, new PhoneAppContext(home, orientation, preferences::theme,
                 new PhoneAppChrome(orientation, preferences, handset::drawAppFrame), request.hand));
@@ -333,6 +355,8 @@ final class PhoneBrowserSession {
         pending = null;
     }
 
+    private record PendingHeld(Handset handset, long deadline) {}
+
     private static final class PendingOpen {
         private final Handset handset;
         private final InteractionHand hand;
@@ -351,6 +375,7 @@ final class PhoneBrowserSession {
 
     void close() {
         stopped = true;
+        pendingHeld = null;
         for (var handset : handsets) handset.close();
         handsets.clear();
     }
@@ -388,7 +413,7 @@ final class PhoneBrowserSession {
             return surface != null && surface.failed();
         }
 
-        void tick(InteractionHand hand, ItemStack held, boolean showInHand) {
+        void tick(InteractionHand hand, ItemStack held, boolean showInHand, boolean interactive) {
             heldIn = hand;
             if (hand != null) {
                 if (id == null) id = PhoneItem.handsetId(held);
@@ -401,10 +426,10 @@ final class PhoneBrowserSession {
             }
             if (preparingOpen()) return;
             if (surface != null && !ready()) surface.updateTexture();
-            updateHeld(hand != null && showInHand ? orientation(held) : null);
+            updateHeld(hand != null && showInHand ? orientation(held) : null, interactive);
         }
 
-        void updateHeld(PhoneOrientation orientation) {
+        void updateHeld(PhoneOrientation orientation, boolean interactive) {
             if (!ready() || heldOrientation == orientation) return;
             heldOrientation = orientation;
             heldLayoutReady = false;
@@ -417,10 +442,11 @@ final class PhoneBrowserSession {
             var layout = new JsonObject();
             layout.addProperty("layoutId", id);
             layout.addProperty("landscape", orientation == PhoneOrientation.LANDSCAPE);
+            layout.addProperty("interactive", interactive);
             surface.sendLocalEvent("phone-held", layout);
         }
 
-        boolean drawAppFrame(GuiGraphics graphics, Bounds canvas, PhoneOrientation orientation,
+        boolean drawAppFrame(GuiGraphicsExtractor graphics, Bounds canvas, PhoneOrientation orientation,
                              PhoneAppChrome view, boolean showIndicators) {
             if (appFrame != view || appFrameShowsIndicators != showIndicators) {
                 appFrame = view;

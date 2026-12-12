@@ -1,7 +1,7 @@
 package com.retroconsolemedia.api.client;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.Objects;
 import java.util.function.Supplier;
@@ -11,8 +11,8 @@ import java.util.function.Supplier;
  * The supplier runs on the client thread while the widget is visible. Keep it cheap and side-effect free.
  * The linked app ID is optional and is resolved when the catalog is ready.
  */
-public record PhoneWidget(ResourceLocation id, Component title, ResourceLocation appId, Supplier<Content> content) {
-    public PhoneWidget(ResourceLocation id, Component title, Supplier<Content> content) {
+public record PhoneWidget(Identifier id, Component title, Identifier appId, Supplier<Content> content) {
+    public PhoneWidget(Identifier id, Component title, Supplier<Content> content) {
         this(id, title, null, content);
     }
 

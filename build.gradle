@@ -1,10 +1,10 @@
 plugins {
-    id 'fabric-loom' version "${fabric_loom_version}"
+    id 'net.fabricmc.fabric-loom' version "${fabric_loom_version}"
 }
 
 version = mod_version
 base.archivesName = 'pocket-slate'
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 sourceSets.main.java.srcDir 'src/fabric/java'
 
 repositories {
@@ -15,20 +15,23 @@ repositories {
 def defaultWebJar = file("../inlay-web/build/libs/inlay-web-${web_version}+${minecraft_version}-fabric.jar")
 def webJar = providers.gradleProperty('webJar').map { file(it) }.orElse(defaultWebJar).map {
     if (!it.isFile()) {
-        throw new GradleException("Missing Fabric Inlay Web JAR at ${it}. Build inlay-web with remapJar or pass -PwebJar.")
+        throw new GradleException("Missing Fabric Inlay Web JAR at ${it}. Build inlay-web with jar or pass -PwebJar.")
     }
     it
 }
 
 dependencies {
-    modCompileOnly files(webJar)
+    compileOnly files(webJar)
     if (!providers.gradleProperty('withoutBrowser').isPresent()) {
-        modRuntimeOnly files(webJar)
+        runtimeOnly files(webJar)
     }
     minecraft "com.mojang:minecraft:${minecraft_version}"
-    mappings loom.officialMojangMappings()
-    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+}
+
+loom {
+    accessWidenerPath = file('src/main/resources/retroconsole_media.classtweaker')
 }
 
 processResources {
@@ -42,6 +45,6 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
-tasks.named('remapJar') {
+tasks.named('jar') {
     archiveFileName = "pocket-slate-${version}+${minecraft_version}-fabric.jar"
 }

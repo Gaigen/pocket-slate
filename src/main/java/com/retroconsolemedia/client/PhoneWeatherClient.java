@@ -1,7 +1,7 @@
 package com.retroconsolemedia.client;
 
 import com.retroconsolemedia.weather.PhoneWeather.Cycle;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.biome.Biome;
@@ -31,20 +31,20 @@ public final class PhoneWeatherClient {
         var position = game.player.blockPosition();
         var biome = game.level.getBiome(position);
         Component location = biome.unwrapKey().map(key -> Component.translatableWithFallback(
-                Util.makeDescriptionId("biome", key.location()), key.location().getPath().replace('_', ' ')))
+                Util.makeDescriptionId("biome", key.identifier()), key.identifier().getPath().replace('_', ' ')))
                 .orElse(Component.empty());
         if (!game.level.dimensionType().hasSkyLight()) {
             return message(Condition.NO_WEATHER, location, "dimension");
         }
 
-        var precipitation = biome.value().getPrecipitationAt(position);
+        var precipitation = biome.value().getPrecipitationAt(position, game.level.getSeaLevel());
         if (precipitation == Biome.Precipitation.NONE) {
             return message(Condition.DRY, location, "dry");
         }
 
         var snapshot = cycle;
         boolean snow = precipitation == Biome.Precipitation.SNOW;
-        if (snapshot == null || !snapshot.dimension().equals(game.level.dimension().location())
+        if (snapshot == null || !snapshot.dimension().equals(game.level.dimension().identifier())
                 || Util.getMillis() - receivedAt > 5000) {
             return message(condition(game.level.isRaining(), game.level.isThundering(), snow), location, "no_forecast");
         }

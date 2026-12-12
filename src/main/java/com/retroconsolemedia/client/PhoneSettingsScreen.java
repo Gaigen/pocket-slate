@@ -2,7 +2,7 @@ package com.retroconsolemedia.client;
 
 import com.retroconsolemedia.api.client.PhoneAppContext;
 import com.retroconsolemedia.api.client.PhoneOrientation;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 
@@ -63,7 +63,7 @@ final class PhoneSettingsScreen extends PhoneAppScreen {
                 for (var wallpaper : PhonePreferences.Wallpaper.values()) {
                     addChoice(y, wallpaper.title(), () -> preferences.wallpaper() == wallpaper,
                             () -> preferences.select(wallpaper),
-                            (graphics, x, top) -> graphics.blit(wallpaper.texture(PhoneOrientation.LANDSCAPE),
+                            (graphics, x, top) -> PhoneDraw.blit(graphics, wallpaper.texture(PhoneOrientation.LANDSCAPE),
                                     x, top, 19, 13, 0, 0, 144, 88, 144, 88));
                     y += 27;
                 }
@@ -72,12 +72,12 @@ final class PhoneSettingsScreen extends PhoneAppScreen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        super.renderBackground(graphics, mouseX, mouseY, delta);
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        super.extractBackground(graphics, mouseX, mouseY, delta);
         int y = top() + 111;
         int height = bottom() - y + 8;
         if (section == Section.WALLPAPERS && height >= 23) {
-            graphics.blit(preferences.wallpaper().texture(PhoneOrientation.LANDSCAPE), left(), y,
+            PhoneDraw.blit(graphics, preferences.wallpaper().texture(PhoneOrientation.LANDSCAPE), left(), y,
                     contentWidth(), height, 0, 0, 144, 88, 144, 88);
         }
     }
@@ -107,15 +107,15 @@ final class PhoneSettingsScreen extends PhoneAppScreen {
         }
 
         @Override
-        protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
             int x = getX();
             int y = getY();
             boolean current = selected.getAsBoolean();
             boolean focused = isHoveredOrFocused();
             shape(graphics, x, y, width, height, current || focused ? palette().subdued() : palette().card());
             preview.draw(graphics, x + 5, y + 5);
-            graphics.drawString(font, fit(getMessage(), width - 49), x + 30, y + 8, palette().text(), false);
-            if (current) graphics.drawString(font, "✓", x + width - 14, y + 8, palette().text(), false);
+            graphics.text(font, fit(getMessage(), width - 49), x + 30, y + 8, palette().text(), false);
+            if (current) graphics.text(font, "✓", x + width - 14, y + 8, palette().text(), false);
             if (focused && isFocused()) graphics.fill(x + 2, y + 4, x + 3, y + height - 4, theme().primary().focus());
         }
     }
@@ -131,6 +131,6 @@ final class PhoneSettingsScreen extends PhoneAppScreen {
     }
 
     private interface Preview {
-        void draw(GuiGraphics graphics, int x, int y);
+        void draw(GuiGraphicsExtractor graphics, int x, int y);
     }
 }

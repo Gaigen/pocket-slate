@@ -1,5 +1,5 @@
 modLoader="javafml"
-loaderVersion="[4,)"
+loaderVersion="[11,)"
 license="All Rights Reserved"
 
 [[mods]]
@@ -17,13 +17,13 @@ config="retroconsole_media.mixins.json"
 [[dependencies.retroconsole_media]]
 modId="neoforge"
 type="required"
-versionRange="[21.1.215,21.2)"
+versionRange="[26.1.2.124,26.2)"
 side="BOTH"
 
 [[dependencies.retroconsole_media]]
 modId="minecraft"
 type="required"
-versionRange="[1.21.1,1.21.2)"
+versionRange="[26.1.2,26.1.3)"
 side="BOTH"
 
 [[dependencies.retroconsole_media]]
