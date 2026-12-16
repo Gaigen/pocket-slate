@@ -1,3 +1,6 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
 plugins {
     id 'java-library'
     id 'net.minecraftforge.gradle' version '6.0.54'
@@ -84,6 +87,23 @@ minecraft {
 mixin {
     add sourceSets.main, 'retroconsole_media.refmap.json'
     config 'retroconsole_media.mixins.json'
+}
+
+tasks.named('compileJava', JavaCompile) {
+    def supplementalRefmap = layout.projectDirectory.file('mixinextras-srg.json')
+    inputs.file(supplementalRefmap)
+    doLast {
+        // The Mixin annotation processor does not record MixinExtras injector targets.
+        def extraMappings = new JsonSlurper().parse(supplementalRefmap.asFile)
+        def generated = new File(temporaryDir, 'compileJava-refmap.json')
+        def refmap = new JsonSlurper().parse(generated)
+        [refmap.mappings, refmap.data.searge].each { mappings ->
+            extraMappings.each { mixinClass, methods ->
+                mappings.computeIfAbsent(mixinClass) { [:] }.putAll(methods)
+            }
+        }
+        generated.setText(JsonOutput.prettyPrint(JsonOutput.toJson(refmap)), 'UTF-8')
+    }
 }
 
 reobf {

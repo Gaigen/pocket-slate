@@ -8,6 +8,8 @@ Customize the home screen with themes, wallpapers, app shortcuts and resizable w
 
 Use **Minecraft 1.20.1** and **Java 17**. Fabric also requires **Fabric API**.
 
+Pocket Slate `0.1.0-chromium.36` fixes the Forge renderer mappings for the held phone and selfie camera. Pocket Slate Messenger requires this version or later on Forge 1.20.1. [Download Pocket Slate for Minecraft 1.20.1](https://github.com/Gaigen/pocket-slate/releases/tag/v0.1.0-chromium.36-mc1.20.1)
+
 - **Client** · Install Pocket Slate for your loader. Add Inlay Web for the full phone interface. On Windows x64, Inlay Web `0.1.0-probe.24` offers a one-time **Download Chromium** button when you open the phone. The client downloads the runtime from the [Inlay Web runtime repository](https://github.com/Gaigen/inlay-web-runtime/releases) and verifies its SHA-256. Pocket Slate can also open a basic Minecraft interface on its own.
 - **Dedicated server** · Install Pocket Slate for weather forecasts, signal receivers and multiplayer screen sharing. Remote controls act on receivers in loaded chunks. Nearby players can hear piano notes and see screens that the current app shares.
 

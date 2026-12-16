@@ -1,0 +1,12 @@
+{
+  "com/retroconsolemedia/mixin/client/PhoneHandRendererMixin": {
+    "renderItem": "Lnet/minecraft/client/renderer/ItemInHandRenderer;m_269530_(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;ZLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"
+  },
+  "com/retroconsolemedia/mixin/client/PhoneSelfieLevelRendererMixin": {
+    "renderLevel": "Lnet/minecraft/client/renderer/LevelRenderer;m_109599_(Lcom/mojang/blaze3d/vertex/PoseStack;FJZLnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/GameRenderer;Lnet/minecraft/client/renderer/LightTexture;Lorg/joml/Matrix4f;)V",
+    "Lnet/minecraft/client/renderer/LevelRenderer;transparencyChain:Lnet/minecraft/client/renderer/PostChain;": "Lnet/minecraft/client/renderer/LevelRenderer;f_109418_:Lnet/minecraft/client/renderer/PostChain;",
+    "Lnet/minecraft/client/renderer/LevelRenderer;itemEntityTarget:Lcom/mojang/blaze3d/pipeline/RenderTarget;": "Lnet/minecraft/client/renderer/LevelRenderer;f_109414_:Lcom/mojang/blaze3d/pipeline/RenderTarget;",
+    "Lnet/minecraft/client/renderer/LevelRenderer;weatherTarget:Lcom/mojang/blaze3d/pipeline/RenderTarget;": "Lnet/minecraft/client/renderer/LevelRenderer;f_109416_:Lcom/mojang/blaze3d/pipeline/RenderTarget;",
+    "Lnet/minecraft/client/renderer/LevelRenderer;shouldShowEntityOutlines()Z": "Lnet/minecraft/client/renderer/LevelRenderer;m_109817_()Z"
+  }
+}
