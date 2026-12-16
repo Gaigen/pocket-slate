@@ -8,7 +8,7 @@ Customize the home screen with themes, wallpapers, app shortcuts and resizable w
 
 | Minecraft | Java | Loaders | Download | Source |
 | --- | --- | --- | --- | --- |
-| 1.20.1 | 17 | Fabric, Forge | [0.1.0-chromium.35](https://github.com/Gaigen/pocket-slate/releases/tag/v0.1.0-chromium.35-mc1.20.1) | [mc/1.20.1](https://github.com/Gaigen/pocket-slate/tree/mc/1.20.1) |
+| 1.20.1 | 17 | Fabric, Forge | [0.1.0-chromium.36](https://github.com/Gaigen/pocket-slate/releases/tag/v0.1.0-chromium.36-mc1.20.1) | [mc/1.20.1](https://github.com/Gaigen/pocket-slate/tree/mc/1.20.1) |
 | 1.21.1 | 21 | Fabric, NeoForge | [0.1.0-chromium.35](https://github.com/Gaigen/pocket-slate/releases/tag/v0.1.0-chromium.35) | [main](https://github.com/Gaigen/pocket-slate/tree/main) |
 | 26.1.2 | 25 | Fabric, NeoForge | [0.1.0-chromium.35](https://github.com/Gaigen/pocket-slate/releases/tag/v0.1.0-chromium.35-mc26.1.2) | [mc/26.1.2](https://github.com/Gaigen/pocket-slate/tree/mc/26.1.2) |
 
