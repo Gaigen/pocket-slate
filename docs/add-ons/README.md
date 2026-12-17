@@ -52,7 +52,7 @@ The map covers the released apps for **Minecraft 1.21.1**. Colours show which mo
 | Delivery + Bank | Price trades and courier rewards in coins. Open the Bank receipt from a batch in **Delivery → History → Activity**. |
 | Delivery + Messenger | Open a conversation with the person who posted a listing through **Message author**. |
 
-Bank and Messenger downloads require access to their private GitHub repositories. Delivery 0.1.1 includes per-batch history. Install Bank alongside it for coin trades and linked receipts.
+Delivery 0.1.1 includes per-batch history. Install Bank alongside it for coin trades and linked receipts.
 
 ## Compatibility
 
