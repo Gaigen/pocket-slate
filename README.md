@@ -4,6 +4,8 @@ A handheld phone for Minecraft. Open apps in the full handset view or use them i
 
 Customize the home screen with themes, wallpapers, app shortcuts and resizable widgets. Built-in apps include Notes, Waypoints, Timer, Camera, Gallery, Drawing, Activity, Piano, Weather, Remote, and Calculator. Other mods can add apps and widgets through the [Pocket Slate Add-on API](docs/addon-api.md).
 
+[Add-on map](docs/add-ons/README.md#add-on-map) · [Phone before and after Inlay Web](docs/add-ons/README.md#phone-before-and-after-inlay-web) · [Chromium setup](docs/add-ons/README.md#install-inlay-web)
+
 ## Install
 
 | Minecraft | Java | Loaders | Download | Source |

@@ -1,12 +1,10 @@
 # Pocket Slate add-on roadmap
 
+Start with the [add-on map](add-ons/README.md) for available apps, builds, dependencies and integrations. Messenger, Bank and Delivery have GitHub builds for players and server operators.
+
+## Planned projects
+
 | Add-on | Scope |
 | --- | --- |
-| Communication | Phone numbers, direct messages, calls and image sharing between players on the same server. Start with numbers and messages. |
-| Banking | In-game accounts and balances, transfers, transaction history and other operations backed by the server's economy. |
 | Mini-games | Optional collection of small games for the handset. |
-| MineFeed integration | Possible integration with MineFeed. Keep it open until there's a clear use inside the phone. |
-
-## Idea to consider
-
-**Player orders and deliveries.** Players post requests for items, accept jobs and mark them delivered. The add-on could use banking for payment and communication for updates when those integrations are available.
+| MineFeed integration | Possible MineFeed integration for the phone. |

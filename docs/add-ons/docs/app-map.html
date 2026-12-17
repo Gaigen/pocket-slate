@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket Slate app map</title>
+<style>
+  :root {
+    font: 16px/1.35 "Segoe UI", system-ui, sans-serif;
+    color: #eef4ee;
+    background: #101914;
+    --muted: #becbc1;
+    --line: #394b42;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  main { max-width: 1300px; padding: 30px 38px; margin: auto; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: 34px; line-height: 1.15; font-weight: 700; }
+  .intro { margin-top: 6px; color: var(--muted); }
+  .legend, .chips, .pair { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .legend { margin: 16px 0 18px; gap: 8px; }
+  .tag {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 4px 8px; border-radius: 6px; border: 1px solid var(--tone);
+    background: color-mix(in srgb, var(--tone) 13%, #17231d); color: #f4f8f5;
+    font-size: 14px; white-space: nowrap;
+  }
+  .legend .tag::before {
+    content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--tone);
+  }
+  .slate { --tone: #9fca99; }
+  .messenger { --tone: #a4d8ec; }
+  .bank { --tone: #f6d184; }
+  .delivery { --tone: #f1ae93; }
+  .web { --tone: #cbb4ed; }
+  .retro { --tone: #e2a8ca; }
+  .tv { --tone: #a6c0c6; }
+  .modes, .app-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .modes { margin-bottom: 8px; }
+  .mode, .cell {
+    min-width: 0; border: 1px solid var(--line); border-radius: 9px;
+    padding: 11px 14px; background: #18251e;
+  }
+  .mode h2 { font-size: 22px; }
+  .mode p { color: var(--muted); font-size: 14px; }
+  .mode.full { border-color: #85ab8d; background: #243a2c; }
+  .app-row { margin-bottom: 7px; }
+  .cell { border-inline-start: 4px solid var(--tone); }
+  .cell p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .extensions { margin-top: 15px; }
+  .extensions h2 { font-size: 20px; margin-bottom: 8px; }
+  .links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .links article, .tv-block { border: 1px solid var(--line); border-radius: 8px; background: #18251e; padding: 10px 12px; }
+  .links p, .tv-block p { color: var(--muted); font-size: 14px; margin-top: 5px; }
+  .tv-block { margin-top: 10px; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+  .tv-block p { margin: 0; }
+  @media (max-width: 700px) {
+    main { padding: 18px 12px; }
+    .modes, .app-row { gap: 8px; }
+    .mode, .cell { padding: 8px; }
+    .mode h2 { font-size: 17px; }
+    .links { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pocket Slate app map</h1>
+  <p class="intro">Minecraft 1.21.1 · Add-ons add apps. Inlay Web unlocks the full phone interface.</p>
+  <div class="legend" aria-label="App colours show which mod adds each app">
+    <span class="tag slate">Pocket Slate</span>
+    <span class="tag messenger">Messenger</span>
+    <span class="tag bank">Bank</span>
+    <span class="tag delivery">Delivery</span>
+    <span class="tag web">Web &amp; Media</span>
+    <span class="tag retro">RetroConsole</span>
+    <span class="tag tv">Media Box</span>
+  </div>
+  <div class="modes">
+    <section class="mode"><h2>Native phone</h2><p>Without Inlay Web</p></section>
+    <section class="mode full"><h2>Full phone</h2><p>With Inlay Web and Chromium</p></section>
+  </div>
+  <div class="app-row slate">
+    <div class="cell">
+      <div class="chips">
+        <span class="tag">Notes</span><span class="tag">Camera</span><span class="tag">Gallery</span><span class="tag">Waypoints</span>
+        <span class="tag">Clock / Timer</span><span class="tag">Settings</span><span class="tag">Weather</span><span class="tag">Remote</span>
+      </div>
+    </div>
+    <div class="cell">
+      <div class="chips">
+        <span class="tag">Notes</span><span class="tag">Camera</span><span class="tag">Gallery</span><span class="tag">Waypoints</span>
+        <span class="tag">Timer</span><span class="tag">Settings</span><span class="tag">Weather</span><span class="tag">Remote</span>
+        <span class="tag">Drawing</span><span class="tag">Activity</span><span class="tag">Piano</span><span class="tag">Calculator</span>
+      </div>
+      <p>Clock is a home-screen widget. Calculator is a bundled module.</p>
+    </div>
+  </div>
+  <div class="app-row messenger">
+    <div class="cell"><div class="chips"><span class="tag">Phone</span><span class="tag">Messages</span></div><p>Numbers, contacts, keypad and text chat.</p></div>
+    <div class="cell"><div class="chips"><span class="tag">Phone</span><span class="tag">Messages</span></div><p>Also includes voice calls, missed-call history and gallery photos.</p></div>
+  </div>
+  <div class="app-row bank">
+    <div class="cell"><span class="tag">Bank</span><p>Opens a setup message for Inlay Web.</p></div>
+    <div class="cell"><span class="tag">Bank</span><p>Cards, transfers, payment requests and server rewards.</p></div>
+  </div>
+  <div class="app-row delivery">
+    <div class="cell"><span class="tag">Delivery</span><p>Run a server-configured route.</p></div>
+    <div class="cell"><span class="tag">Delivery</span><p>Also includes player listings, trades, pickups and batch history.</p></div>
+  </div>
+  <div class="app-row web">
+    <div class="cell"><p>Web &amp; Media requires Inlay Web.</p></div>
+    <div class="cell"><div class="chips"><span class="tag">Browser</span><span class="tag">YouTube</span><span class="tag">SoundCloud</span><span class="tag">TikTok</span></div></div>
+  </div>
+  <div class="app-row retro">
+    <div class="cell"><span class="tag">Games</span><p>Play your local RetroConsole library on the phone.</p></div>
+    <div class="cell"><span class="tag">Games</span><p>Access the same games and saves from the full launcher.</p></div>
+  </div>
+  <section class="extensions">
+    <h2>What works together</h2>
+    <div class="links">
+      <article><div class="pair"><span class="tag bank">Bank</span> + <span class="tag messenger">Messages</span></div><p>Send a payment request to a chat and open it in Bank.</p></article>
+      <article><div class="pair"><span class="tag delivery">Delivery</span> + <span class="tag bank">Bank</span></div><p>Pay for trades and routes in coins. Open receipts by batch.</p></article>
+      <article><div class="pair"><span class="tag delivery">Delivery</span> + <span class="tag messenger">Messages</span></div><p>Open a conversation with the author from a listing.</p></article>
+    </div>
+    <div class="tv-block"><span class="tag tv">Media Box</span><p>In-world TV video. Uses RetroConsole + Media Box + Inlay Web on the client.</p></div>
+  </section>
+</main>
+</body>
+</html>
