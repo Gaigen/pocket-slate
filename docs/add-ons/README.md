@@ -39,7 +39,7 @@ The map covers the released apps for **Minecraft 1.21.1**. Colours show which mo
 | --- | --- | --- |
 | Call and message other players | [Messenger 0.1.1](https://github.com/Gaigen/pocket-slate-messenger/releases/tag/v0.1.1) · [Guide](https://github.com/Gaigen/pocket-slate-messenger#readme) | Pocket Slate + Messenger |
 | Send money, request payments or set up rewards | [Bank 0.1.0](https://github.com/Gaigen/pocket-slate-bank/releases/tag/v0.1.0) · [Guide](https://github.com/Gaigen/pocket-slate-bank#readme) | Pocket Slate + Bank |
-| Trade items or hire a courier | [Delivery with Bank integration](https://github.com/Gaigen/pocket-slate-delivery/actions/runs/49930338119#artifacts) · [Guide](https://github.com/Gaigen/pocket-slate-delivery#readme) | Pocket Slate + Delivery |
+| Trade items or hire a courier | [Delivery 0.1.1](https://github.com/Gaigen/pocket-slate-delivery/releases/tag/v0.1.1) · [Guide](https://github.com/Gaigen/pocket-slate-delivery#readme) | Pocket Slate + Delivery |
 | Use the browser, YouTube, SoundCloud or TikTok on the phone | [Web & Media 0.1.37](https://github.com/Gaigen/pocket-slate-web-media/releases/tag/web-media-v0.1.37) | Pocket Slate |
 | Play my RetroConsole games on the phone | [RetroConsole 0.4.0](https://github.com/Gaigen/retroconsole/releases) | Pocket Slate + RetroConsole |
 | Play web video on an in-world TV | [Media Box 0.1.5](https://github.com/Gaigen/pocket-slate-web-media/releases/tag/media-box-v0.1.5) | RetroConsole + Media Box |
@@ -52,7 +52,7 @@ The map covers the released apps for **Minecraft 1.21.1**. Colours show which mo
 | Delivery + Bank | Price trades and courier rewards in coins. Open the Bank receipt from a batch in **Delivery → History → Activity**. |
 | Delivery + Messenger | Open a conversation with the person who posted a listing through **Message author**. |
 
-Bank and Messenger downloads require access to their private GitHub repositories. The Delivery Actions ZIP contains both loader JARs. Use that build for coin trades and per-batch receipts. Build artifacts are available for a limited time, and new builds appear under [Delivery Actions](https://github.com/Gaigen/pocket-slate-delivery/actions/workflows/release.yml). The [first public Delivery release](https://github.com/Gaigen/pocket-slate-delivery/releases/tag/v0.1.0) supports parcel routes and item trades.
+Bank and Messenger downloads require access to their private GitHub repositories. Delivery 0.1.1 includes per-batch history. Install Bank alongside it for coin trades and linked receipts.
 
 ## Compatibility
 
